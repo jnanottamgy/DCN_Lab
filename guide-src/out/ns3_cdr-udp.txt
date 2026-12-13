@@ -1,0 +1,9 @@
+
+*** Flow monitor statistics ***
+  Bandwidth / Queue:  10Mbps / 100p
+  Tx Packets/Bytes:   39278 / 57974328
+  Offered Load: 50.9681 Mbps
+  Rx Packets/Bytes:   7796 / 11506896
+  Packets Dropped (Tx - Rx):   31482
+  Throughput: 9.98775 Mbps
+  Mean delay:   0.12354 s

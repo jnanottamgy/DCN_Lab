@@ -1,0 +1,9 @@
+
+*** Flow monitor statistics ***
+  Tx Packets/Bytes:   39278 / 57974328
+  Offered Load: 50.9681 Mbps
+  Rx Packets/Bytes:   5465 / 8066340
+  Packets Dropped (Tx - Rx):   33813
+  Throughput: 4.97085 Mbps
+  Mean delay:   5.5309 s
+  Mean jitter:   0.00196966 s

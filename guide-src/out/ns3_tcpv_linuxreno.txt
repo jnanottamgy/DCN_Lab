@@ -1,0 +1,11 @@
+TCP variant : ns3::TcpLinuxReno
+Flow 1  10.0.1.1 -> 10.0.2.2
+  Tx Packets      : 63686
+  Rx Packets      : 63319
+  Lost Packets    : 367
+  Throughput      : 1983.66 Kbps
+Flow 2  10.0.2.2 -> 10.0.1.1
+  Tx Packets      : 32633
+  Rx Packets      : 32618
+  Lost Packets    : 15
+  Throughput      : 137.549 Kbps

@@ -1,0 +1,5 @@
+Enter 4 data bits: 1011
+Hamming code: 0110011
+
+Enter received code: 0110011
+No error (data is valid)

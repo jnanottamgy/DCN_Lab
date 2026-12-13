@@ -1,0 +1,6 @@
+Enter 4 data bits: 1011
+Hamming code: 0110011
+
+Enter received code: 0110111
+Error at position: 5
+Corrected code: 0110011

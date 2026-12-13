@@ -1,0 +1,145 @@
+<h1><span class="kicker">Start here</span>1. The 14 exercises and what's most likely</h1>
+<div class="part-intro">Official question bank "Final Lab CIE QB, DCN Lab CSL56 2026 v1". The chit gives you one row. You solve its Part A and Part B.</div>
+
+<table class="tight">
+  <tr><th style="width:5%">Ex</th><th style="width:44%">Part A: program</th><th>Part B: trace / simulation</th><th style="width:11%">B type</th><th style="width:7%">Guide</th></tr>
+  <tr><td>1</td><td>TCP sockets: client sends file name, server returns file contents</td><td>Trace HTTP (packet sniffer and analyzer)</td><td>Wireshark</td><td>A5 + W1/W2</td></tr>
+  <tr><td>2</td><td>Sockets: client sends data, server receives it, using <b>UDP</b></td><td>Trace IP and ICMP</td><td>Wireshark</td><td>A6 + W4</td></tr>
+  <tr><td>3</td><td>Shortest path: <b>Dijkstra</b></td><td>Trace DNS</td><td>Wireshark</td><td>A2 + W3</td></tr>
+  <tr><td>4</td><td>Shortest path: <b>Bellman-Ford</b></td><td>Trace DHCP</td><td>Wireshark</td><td>A1 + W5</td></tr>
+  <tr><td>5</td><td>Error detection: <b>CRC-CCITT (16-bit)</b></td><td>Wired network, duplex links, <b>CDR over UDP</b>: set queue size, vary bandwidth, count dropped packets</td><td>NS3</td><td>A3 + N1</td></tr>
+  <tr><td>6</td><td>Error detection: <b>Hamming code</b></td><td>4-node P2P (n0-n2, n1-n2, n2-n3), <b>TCP n0&rarr;n3, UDP n1&rarr;n3</b>, count packets sent</td><td>NS3</td><td>A4 + N2</td></tr>
+  <tr><td>7</td><td>Shortest path: <b>Bellman-Ford</b></td><td>Simple <b>Extended Service Set</b> (wireless LAN), performance of packet transmission</td><td>NS3</td><td>A1 + N3</td></tr>
+  <tr><td>8</td><td>TCP sockets: file name &rarr; file contents</td><td><b>Infrastructure-less</b> (ad hoc) network, two traffic flows, analyse performance</td><td>NS3</td><td>A5 + N4</td></tr>
+  <tr><td>9</td><td>Sockets: client sends data, server receives it, using <b>UDP</b></td><td>Simple <b>Extended Service Set</b> (wireless LAN)</td><td>NS3</td><td>A6 + N3</td></tr>
+  <tr><td>10</td><td>Shortest path: <b>Dijkstra</b></td><td>Trace DHCP</td><td>Wireshark</td><td>A2 + W5</td></tr>
+  <tr><td>11</td><td>Shortest path: <b>Bellman-Ford</b></td><td>Wired network, 'n' nodes, <b>two TCP variants</b> (Reno and Tahoe)</td><td>NS3</td><td>A1 + N5</td></tr>
+  <tr><td>12</td><td>Error detection: <b>CRC-CCITT (16-bit)</b></td><td>Trace DNS</td><td>Wireshark</td><td>A3 + W3</td></tr>
+  <tr><td>13</td><td>Error detection: <b>Hamming code</b></td><td>Trace IP and ICMP</td><td>Wireshark</td><td>A4 + W4</td></tr>
+  <tr><td>14</td><td>Shortest path: <b>Bellman-Ford</b></td><td>Trace HTTP</td><td>Wireshark</td><td>A1 + W1/W2</td></tr>
+</table>
+
+<div class="cols">
+  <div>
+    <h3 style="margin-top:2pt">Part A: chance per topic</h3>
+    <table class="tight">
+      <tr><th>Program</th><th>Exercises</th><th class="num">Chance</th></tr>
+      <tr><td><b>Bellman-Ford</b></td><td>4, 7, 11, 14</td><td class="num"><b>4/14 (29%)</b></td></tr>
+      <tr><td>Dijkstra</td><td>3, 10</td><td class="num">2/14 (14%)</td></tr>
+      <tr><td>CRC-CCITT</td><td>5, 12</td><td class="num">2/14 (14%)</td></tr>
+      <tr><td>Hamming code</td><td>6, 13</td><td class="num">2/14 (14%)</td></tr>
+      <tr><td>TCP file transfer</td><td>1, 8</td><td class="num">2/14 (14%)</td></tr>
+      <tr><td>UDP sockets</td><td>2, 9</td><td class="num">2/14 (14%)</td></tr>
+    </table>
+  </div>
+  <div>
+    <h3 style="margin-top:2pt">Part B: chance per topic</h3>
+    <table class="tight">
+      <tr><th>Experiment</th><th>Exercises</th><th class="num">Chance</th></tr>
+      <tr><td><b>Wireshark (any)</b></td><td>1,2,3,4,10,12,13,14</td><td class="num"><b>8/14 (57%)</b></td></tr>
+      <tr><td>&nbsp;&nbsp;HTTP / DNS / IP-ICMP / DHCP</td><td>2 each</td><td class="num">2/14 each</td></tr>
+      <tr><td><b>NS3 (any)</b></td><td>5,6,7,8,9,11</td><td class="num"><b>6/14 (43%)</b></td></tr>
+      <tr><td>&nbsp;&nbsp;Extended Service Set</td><td>7, 9</td><td class="num">2/14</td></tr>
+      <tr><td>&nbsp;&nbsp;CDR / TCP-UDP / ad hoc / variants</td><td>5 / 6 / 8 / 11</td><td class="num">1/14 each</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="box warn">
+  <span class="t">Two things that confused the group chat</span>
+  <ul>
+    <li>The QB note says "one of the above <b>8</b> exercise statements", but the table has <b>14</b> rows. The note is a leftover, so assume <b>any of the 14</b> can come.</li>
+    <li>Someone said "Wireshark is Part A". In the official QB, <b>Part A is the program</b> and <b>Part B is Wireshark or NS3</b>. Either way, you do both.</li>
+  </ul>
+</div>
+
+<h2 class="newpage">2. Tonight's study plan</h2>
+<p>Ordered by marks per hour. Each block says <i>what</i> to do, not just what to read. Typing a program once from memory is worth more than reading it five times.</p>
+<table>
+  <tr><th style="width:15%">Block</th><th>What to do</th><th style="width:15%">Guide</th></tr>
+  <tr><td><b>1 &middot; 75 min</b></td><td><b>Shortest-path and error-detection programs.</b> Bellman-Ford first (29% chance), then Dijkstra, CRC-CCITT and Hamming. For each: read the idea box, type the program without looking, run it with the sample input, and check that your output matches.</td><td>A1&ndash;A4</td></tr>
+  <tr><td><b>2 &middot; 40 min</b></td><td><b>Sockets.</b> TCP server and client, then UDP. Run the server in one terminal and the client in another. Learn the call sequence (socket &rarr; bind &rarr; listen &rarr; accept &hellip;).</td><td>A5, A6</td></tr>
+  <tr><td><b>3 &middot; 75 min</b></td><td><b>Wireshark.</b> Learn the common procedure once, then for each experiment the filter, what to do to generate traffic, and the answer to every question <i>with the reason</i>.</td><td>W0&ndash;W5</td></tr>
+  <tr><td><b>4 &middot; 90 min</b></td><td><b>NS3.</b> Learn the method (copy base file &rarr; scratch &rarr; edit &rarr; run). Then for each of the 5 experiments: problem statement, topology sketch, base file name, change list, results. Practise drawing each topology once.</td><td>N0&ndash;N5</td></tr>
+  <tr><td><b>5 &middot; 30 min</b></td><td><b>Viva.</b> Read the Q&amp;A and say the answers out loud.</td><td>Viva section</td></tr>
+  <tr><td><b>Morning &middot; 30 min</b></td><td>Read the cheat sheet (last page). Type Bellman-Ford once more. Sleep counts: don't pull an all-nighter for a 2-hour practical.</td><td>Cheat sheet</td></tr>
+</table>
+<div class="box">
+  <span class="t">Only have 2&ndash;3 hours?</span>
+  Do it in this order: <b>Bellman-Ford</b> &rarr; <b>Wireshark common procedure + all 5 answer sets</b> (57% of Part B) &rarr; <b>NS3 method + ESS</b> (the most likely NS3) &rarr; Dijkstra &rarr; CRC &rarr; Hamming &rarr; sockets &rarr; remaining NS3.
+</div>
+
+<h3>Exam-day timeline (2 hours)</h3>
+<table class="tight">
+  <tr><th style="width:16%">Minutes</th><th>Do this</th></tr>
+  <tr><td>0 &ndash; 5</td><td>Draw the lot. Read both parts. Note the exercise number. Don't panic: it's in this guide.</td></tr>
+  <tr><td>5 &ndash; 30</td><td>Write both write-ups (format below). Many examiners check or sign the write-up before you start executing.</td></tr>
+  <tr><td>30 &ndash; 60</td><td>Part A: type, compile, run with a small input, and call the examiner to see the output.</td></tr>
+  <tr><td>60 &ndash; 100</td><td>Part B: Wireshark capture and answers, or NS3 copy, edit, run and record the statistics. Show the output.</td></tr>
+  <tr><td>100 &ndash; 120</td><td>Buffer for errors, writing the results into the sheet, and the viva.</td></tr>
+</table>
+
+<h2>3. Write-up formats</h2>
+<div class="cols">
+  <div class="box plain" style="margin-top:2pt">
+    <span class="t">Part A: program</span>
+    <ol>
+      <li><b>Aim / problem statement</b> (copy it from the QB).</li>
+      <li><b>Theory</b>: 3&ndash;4 lines on the idea.</li>
+      <li><b>Algorithm</b>: 5&ndash;8 numbered steps.</li>
+      <li><b>Program</b>: the code (or the key parts, if your examiner allows).</li>
+      <li><b>Sample input and output.</b></li>
+    </ol>
+    <p class="small muted">Each program section (A1&ndash;A6) has ready-made theory and algorithm points.</p>
+  </div>
+  <div class="box plain" style="margin-top:2pt">
+    <span class="t">Part B: Wireshark</span>
+    <p class="small" style="margin-bottom:2pt">The lab instruction says: <i>"brief the procedure to perform the experiment"</i>.</p>
+    <ol>
+      <li><b>Problem statement.</b></li>
+      <li><b>Procedure</b>: open Wireshark &rarr; select interface &rarr; start capture &rarr; generate traffic (browser / ping / nslookup / dhclient) &rarr; stop &rarr; apply display filter &rarr; inspect packets.</li>
+      <li><b>Display filter used.</b></li>
+      <li><b>Observations</b>: answer each question with values from your capture.</li>
+    </ol>
+  </div>
+  <div class="box plain" style="margin-top:2pt">
+    <span class="t">Part B: NS3</span>
+    <p class="small" style="margin-bottom:2pt">The lab instruction says:</p>
+    <ol>
+      <li><b>Problem statement.</b></li>
+      <li><b>Draw the topology</b> (nodes, links, IPs, apps).</li>
+      <li><b>Base file name</b> (with its folder).</li>
+      <li><b>Required changes</b> according to the topology.</li>
+      <li><b>Statistics / results</b> after the output.</li>
+    </ol>
+    <p class="small muted">Each NS3 section (N1&ndash;N5) is written in exactly this order.</p>
+  </div>
+</div>
+
+<h3>Commands you will type in the lab</h3>
+<div class="cols">
+<div>
+<div class="label">C program</div>
+<pre class="term">gcc bellman.c -o bellman
+./bellman</pre>
+<div class="label">Java program (if you use Java)</div>
+<pre class="term">javac Ford.java
+java Ford</pre>
+<div class="label">Sockets: two terminals, server first</div>
+<pre class="term">echo "Hello DCN" &gt; test.txt     # file to ask for
+gcc server.c -o server &amp;&amp; ./server   # terminal 1
+gcc client.c -o client &amp;&amp; ./client   # terminal 2</pre>
+</div>
+<div>
+<div class="label">NS3 (ns-3.36 and newer, e.g. 3.39)</div>
+<pre class="term">cd ~/ns-allinone-3.39/ns-3.39
+cp examples/tutorial/third.cc scratch/ess.cc
+gedit scratch/ess.cc            # make the changes
+./ns3 run scratch/ess
+./ns3 run "scratch/cdr-udp --bandwidth=5Mbps"</pre>
+<div class="label">NS3 (old versions with waf, &le; 3.35)</div>
+<pre class="term">./waf --run scratch/ess</pre>
+<div class="label">Wireshark</div>
+<pre class="term">sudo wireshark</pre>
+</div>
+</div>

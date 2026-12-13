@@ -1,0 +1,69 @@
+<h1><span class="kicker">Finish</span>Viva questions with answers</h1>
+<div class="part-intro">The viva is 2 marks, but it also decides whether the examiner believes you wrote the program yourself. Answer in one or two sentences, then stop. Say these out loud once tonight.</div>
+
+<div style="columns:2; column-gap:16pt;">
+<h3 style="margin-top:0">Networking basics</h3>
+<div class="qa"><div class="q">What are the layers of the TCP/IP model?</div><div class="a">Application (HTTP, DNS, DHCP), Transport (TCP, UDP), Network (IP, ICMP), Link (Ethernet, Wi-Fi). OSI has 7 layers: Physical, Data link, Network, Transport, Session, Presentation, Application.</div></div>
+<div class="qa"><div class="q">Port vs IP address vs MAC address?</div><div class="a">The IP address identifies the host (network layer). The port identifies the process/application on that host (transport layer). The MAC address is the hardware address of the network card on the local link.</div></div>
+<div class="qa"><div class="q">Well-known ports?</div><div class="a">HTTP 80, HTTPS 443, DNS 53, DHCP 67 (server) / 68 (client), FTP 20/21, SSH 22, SMTP 25.</div></div>
+<div class="qa"><div class="q">What is MTU?</div><div class="a">Maximum Transmission Unit: the largest IP packet a link can carry. 1500 bytes for Ethernet. Bigger datagrams are fragmented.</div></div>
+<div class="qa"><div class="q">Throughput vs bandwidth vs delay?</div><div class="a">Bandwidth is the link's capacity. Throughput is what was actually delivered per second. Delay is the time a packet takes from sender to receiver (transmission + propagation + queueing + processing). Jitter is the variation in delay.</div></div>
+
+<h3>Error detection and correction</h3>
+<div class="qa"><div class="q">Error detection vs correction?</div><div class="a">Detection only tells you an error happened (parity, checksum, CRC), so the frame is discarded or resent. Correction finds and fixes the bit (Hamming).</div></div>
+<div class="qa"><div class="q">What is the CRC-CCITT polynomial?</div><div class="a">x<sup>16</sup> + x<sup>12</sup> + x<sup>5</sup> + 1, i.e. 10001000000100001 (0x1021), which gives a 16-bit CRC. Used in HDLC, X.25, Bluetooth, PPP.</div></div>
+<div class="qa"><div class="q">Why modulo-2 division?</div><div class="a">Binary arithmetic with no carries or borrows. Addition and subtraction are both XOR, so the hardware is just shift registers and XOR gates.</div></div>
+<div class="qa"><div class="q">Why append 16 zeros?</div><div class="a">That makes room for the 16-bit remainder (degree of the generator = 16). Data &times; x<sup>16</sup> + remainder is exactly divisible by the generator, so the receiver gets remainder 0 when nothing changed.</div></div>
+<div class="qa"><div class="q">Which errors does CRC-16 detect?</div><div class="a">All single-bit errors, all double-bit errors, all odd numbers of bit errors, all burst errors of length &le; 16, and most longer bursts (99.99%+).</div></div>
+<div class="qa"><div class="q">How many parity bits for m data bits (Hamming)?</div><div class="a">The smallest r with 2<sup>r</sup> &ge; m + r + 1. For m = 4, r = 3, giving the (7,4) code. Parity bits go at positions 1, 2, 4, 8&hellip;</div></div>
+<div class="qa"><div class="q">How does Hamming find the error position?</div><div class="a">Each parity bit checks the positions whose binary number contains it (p1: 1,3,5,7; p2: 2,3,6,7; p4: 4,5,6,7). Recomputing them gives the syndrome c4c2c1, whose binary value is the wrong position. 0 means no error.</div></div>
+<div class="qa"><div class="q">Hamming distance of this code?</div><div class="a">3. So it can correct 1-bit errors and detect 2-bit errors.</div></div>
+
+<h3>Shortest path / routing</h3>
+<div class="qa"><div class="q">Why does Bellman-Ford loop V&minus;1 times?</div><div class="a">A shortest path visits each vertex at most once, so it has at most V&minus;1 edges. Each pass fixes at least one more edge of every shortest path.</div></div>
+<div class="qa"><div class="q">How is a negative cycle detected?</div><div class="a">After V&minus;1 passes, run one more pass. If any distance can still decrease, a negative-weight cycle exists, and shortest paths are undefined (you could loop forever and keep decreasing).</div></div>
+<div class="qa"><div class="q">Why can't Dijkstra handle negative weights?</div><div class="a">It finalizes the nearest vertex greedily and never revisits it. A negative edge found later could make that vertex cheaper, and Dijkstra would miss it.</div></div>
+<div class="qa"><div class="q">Which routing protocols use them?</div><div class="a">Bellman-Ford is used in distance-vector routing (RIP), where routers exchange distance tables with neighbours (count-to-infinity problem). Dijkstra is used in link-state routing (OSPF), where every router knows the full topology.</div></div>
+<div class="qa"><div class="q">Time complexity?</div><div class="a">Bellman-Ford O(V&middot;E). Dijkstra with a matrix O(V&sup2;), with a binary heap O((V+E) log V).</div></div>
+
+<h3>Sockets</h3>
+<div class="qa"><div class="q">What is a socket?</div><div class="a">An endpoint of two-way communication between processes, identified by IP address + port.</div></div>
+<div class="qa"><div class="q">What do bind, listen and accept do?</div><div class="a">bind attaches the socket to an IP and port. listen marks it passive (willing to accept) with a backlog queue. accept waits for a client and returns a <b>new</b> socket for that connection.</div></div>
+<div class="qa"><div class="q">Why does the UDP program have no listen/accept/connect?</div><div class="a">UDP is connectionless. Each datagram carries its own destination (sendto), and recvfrom tells the server who sent it.</div></div>
+<div class="qa"><div class="q">What does htons() do?</div><div class="a">Host-to-network short: it converts the 16-bit port to network byte order (big-endian).</div></div>
+<div class="qa"><div class="q">AF_INET, SOCK_STREAM, SOCK_DGRAM?</div><div class="a">AF_INET means IPv4 addresses. SOCK_STREAM is TCP (reliable byte stream). SOCK_DGRAM is UDP (datagrams).</div></div>
+<div class="qa"><div class="q">What happens if the file doesn't exist?</div><div class="a">fopen returns NULL, so the buffer keeps its initial text "File not found", which is sent to the client.</div></div>
+
+<h3>Wireshark and protocols</h3>
+<div class="qa"><div class="q">What is Wireshark? Capture filter vs display filter?</div><div class="a">A packet sniffer/analyzer that captures frames from an interface and decodes every layer. A capture filter decides what is recorded. A display filter (e.g. <code>http</code>, <code>dns</code>) only hides packets from view.</div></div>
+<div class="qa"><div class="q">What is promiscuous mode?</div><div class="a">The network card passes all frames it sees to Wireshark, not only those addressed to this host.</div></div>
+<div class="qa"><div class="q">HTTP status codes in the lab?</div><div class="a">200 OK, 301 Moved Permanently, 304 Not Modified (conditional GET and the cache is fresh), 401 Unauthorized (credentials needed), 404 Not Found.</div></div>
+<div class="qa"><div class="q">Persistent vs non-persistent HTTP?</div><div class="a">Persistent (HTTP/1.1 default, keep-alive) reuses one TCP connection for many objects. Non-persistent opens a new TCP connection for each object.</div></div>
+<div class="qa"><div class="q">Why does DNS use UDP?</div><div class="a">Queries are small and need one request and one reply. UDP avoids TCP's handshake, so it's faster. TCP is used for zone transfers and large responses.</div></div>
+<div class="qa"><div class="q">Iterative vs recursive DNS?</div><div class="a">Recursive: the local resolver does all the work and returns the final answer. Iterative: each server refers you to the next one (root &rarr; TLD &rarr; authoritative).</div></div>
+<div class="qa"><div class="q">What is TTL in IP vs in DNS?</div><div class="a">In IP: a hop limit, decremented by each router, and the packet is dropped at 0 (prevents loops). In DNS: how long (in seconds) a record may be cached.</div></div>
+<div class="qa"><div class="q">How does traceroute use ICMP?</div><div class="a">It sends packets with TTL = 1, 2, 3&hellip; Each router where TTL reaches 0 replies with ICMP Time Exceeded (type 11), which reveals that hop.</div></div>
+<div class="qa"><div class="q">Which IP fields handle fragmentation?</div><div class="a">Identification (same for all fragments), flags DF and MF (MF = 1 on every fragment except the last), and fragment offset (in 8-byte units). Only the destination reassembles.</div></div>
+<div class="qa"><div class="q">Why does the DHCP client use 0.0.0.0 and 255.255.255.255?</div><div class="a">It has no IP yet, so the source is 0.0.0.0. It doesn't know the server, so it broadcasts. The Transaction ID matches replies to requests.</div></div>
+
+<h3>NS3</h3>
+<div class="qa"><div class="q">What is NS3?</div><div class="a">An open-source, discrete-event network simulator. Simulations are written in C++ (Python optional). It simulates wired and wireless networks without real hardware.</div></div>
+<div class="qa"><div class="q">Node, NetDevice, Channel, Application?</div><div class="a">A Node is a computer or router. A NetDevice is its network card (P2P, CSMA, Wi-Fi). A Channel is the medium connecting devices. An Application generates or consumes traffic (OnOff, PacketSink, BulkSend, UdpEcho). Helpers (PointToPointHelper, InternetStackHelper, &hellip;) build these quickly.</div></div>
+<div class="qa"><div class="q">What do InternetStackHelper and Ipv4AddressHelper do?</div><div class="a">InternetStackHelper installs the TCP/UDP/IP stack on nodes. Ipv4AddressHelper assigns addresses from a subnet (SetBase) to devices.</div></div>
+<div class="qa"><div class="q">Why PopulateRoutingTables()?</div><div class="a">It builds routing tables on every node (global routing) so packets can cross multiple hops. Without it, Rx = 0 on multi-hop topologies.</div></div>
+<div class="qa"><div class="q">What do OnOffHelper and PacketSink do?</div><div class="a">OnOff sends at DataRate during "On" periods. With OnTime = 1 and OffTime = 0 it is always on, which gives constant data rate (CDR/CBR) traffic. PacketSink receives and discards packets (the receiver).</div></div>
+<div class="qa"><div class="q">What does FlowMonitor measure?</div><div class="a">Per flow (5-tuple: source/destination IP, ports, protocol): Tx/Rx packets and bytes, lost packets, delay sum, jitter sum, and first/last packet times, from which throughput is calculated.</div></div>
+<div class="qa"><div class="q">How is throughput calculated?</div><div class="a">rxBytes &times; 8 / (time of last received packet &minus; time of first packet), in bit/s, then divided by 10<sup>6</sup> for Mbps.</div></div>
+<div class="qa"><div class="q">What is DropTail?</div><div class="a">A FIFO queue that drops <b>new arriving</b> packets when it's full. The queue size is set as MaxSize, e.g. "100p".</div></div>
+<div class="qa"><div class="q">BSS vs ESS vs IBSS?</div><div class="a">BSS is one AP with its stations. ESS is two or more BSSs, or a BSS joined to a wired distribution system, so they act as one network (same SSID). IBSS is ad hoc: stations only, no AP (infrastructure-less).</div></div>
+<div class="qa"><div class="q">Ad hoc vs infrastructure mode in the code?</div><div class="a">Ad hoc: <code>wifiMac.SetType("ns3::AdhocWifiMac")</code> on every node. Infrastructure: <code>ApWifiMac</code> on the AP and <code>StaWifiMac</code> on stations, with the same <code>Ssid</code>.</div></div>
+<div class="qa"><div class="q">What do the mobility models do?</div><div class="a">ConstantPositionMobilityModel keeps a node fixed. RandomWalk2dMobilityModel moves STAs randomly inside the bounds. Wireless reception depends on position (except with FixedRssLossModel, as in the ad hoc example).</div></div>
+<div class="qa"><div class="q">What is 802.11b?</div><div class="a">Wi-Fi in the 2.4 GHz band, 1/2/5.5/11 Mbps, using CSMA/CA (listen before talking, random backoff, ACKs). The ad hoc example uses DsssRate1Mbps.</div></div>
+
+<h3>TCP congestion control</h3>
+<div class="qa"><div class="q">cwnd and ssthresh?</div><div class="a">cwnd (congestion window) is how much unacknowledged data the sender may have in flight. ssthresh is the boundary between slow start (cwnd doubles every RTT) and congestion avoidance (+1 MSS every RTT).</div></div>
+<div class="qa"><div class="q">Tahoe vs Reno vs NewReno?</div><div class="a">Tahoe: on any loss (timeout or 3 duplicate ACKs), ssthresh = cwnd/2 and cwnd = 1, then slow start. Reno adds fast retransmit + fast recovery: on 3 duplicate ACKs, cwnd = ssthresh = cwnd/2 with no slow start (timeout still sets cwnd = 1). NewReno improves fast recovery when several packets are lost in one window (partial ACKs).</div></div>
+<div class="qa"><div class="q">What is AIMD?</div><div class="a">Additive Increase, Multiplicative Decrease: +1 MSS per RTT, halve on loss. That produces the sawtooth cwnd graph.</div></div>
+<div class="qa"><div class="q">Why does Westwood+ do better with random loss?</div><div class="a">It estimates the available bandwidth from the ACK rate and sets cwnd/ssthresh from that, instead of blindly halving. Random (non-congestion) losses don't collapse its window, which suits wireless and lossy links.</div></div>
+<div class="qa"><div class="q">Why does UDP starve TCP in N2?</div><div class="a">UDP has no congestion control and keeps its rate. TCP sees losses and reduces cwnd, so UDP takes most of the shared link.</div></div>
+</div>

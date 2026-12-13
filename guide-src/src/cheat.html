@@ -1,0 +1,66 @@
+<h1 style="font-size:16pt"><span class="kicker">Read this tomorrow morning</span>One-page cheat sheet</h1>
+<div class="cheat">
+<div class="cols">
+<div>
+<h3>Chit &rarr; what you must do</h3>
+<table class="tight">
+<tr><th>Ex</th><th>Part A</th><th>Part B</th></tr>
+<tr><td>1</td><td>TCP file transfer</td><td>WS: HTTP</td></tr>
+<tr><td>2</td><td>UDP sockets</td><td>WS: IP + ICMP</td></tr>
+<tr><td>3</td><td>Dijkstra</td><td>WS: DNS</td></tr>
+<tr><td>4</td><td>Bellman-Ford</td><td>WS: DHCP</td></tr>
+<tr><td>5</td><td>CRC-CCITT</td><td>NS3: CDR over UDP</td></tr>
+<tr><td>6</td><td>Hamming</td><td>NS3: TCP + UDP 4-node</td></tr>
+<tr><td>7</td><td>Bellman-Ford</td><td>NS3: ESS</td></tr>
+<tr><td>8</td><td>TCP file transfer</td><td>NS3: ad hoc, 2 flows</td></tr>
+<tr><td>9</td><td>UDP sockets</td><td>NS3: ESS</td></tr>
+<tr><td>10</td><td>Dijkstra</td><td>WS: DHCP</td></tr>
+<tr><td>11</td><td>Bellman-Ford</td><td>NS3: TCP variants</td></tr>
+<tr><td>12</td><td>CRC-CCITT</td><td>WS: DNS</td></tr>
+<tr><td>13</td><td>Hamming</td><td>WS: IP + ICMP</td></tr>
+<tr><td>14</td><td>Bellman-Ford</td><td>WS: HTTP</td></tr>
+</table>
+<p class="small"><b>Marks:</b> A: write-up 3 + execution 6 &middot; B: 3 + 6 &middot; viva 2 = 20. <b>Changing the question = &minus;3.</b></p>
+
+<h3>Part A in one line each</h3>
+<ul>
+<li><b>Bellman-Ford:</b> dist = 9999, dist[src] = 0. Relax all edges <b>V&minus;1 times</b>; an extra pass that still relaxes means a <b>negative cycle</b>. Input: V, E, edges "u v w", source.</li>
+<li><b>Dijkstra:</b> pick the unvisited vertex with min dist, mark it, relax its neighbours; V&minus;1 rounds. Input: V&times;V matrix (0 = no edge). No negative weights.</li>
+<li><b>CRC-CCITT:</b> generator <b>10001000000100001</b> (x<sup>16</sup>+x<sup>12</sup>+x<sup>5</sup>+1). Append <b>16</b> zeros, XOR-divide, remainder = CRC. Receiver: remainder 0 = valid.</li>
+<li><b>Hamming (7,4):</b> parity at <b>1, 2, 4</b>. p1: 1,3,5,7 &middot; p2: 2,3,6,7 &middot; p4: 4,5,6,7. Syndrome c4c2c1 = error position. Example: 1011 &rarr; 0110011.</li>
+<li><b>TCP server:</b> socket &rarr; bind &rarr; listen &rarr; accept &rarr; read &rarr; write &rarr; close. <b>Client:</b> socket &rarr; connect &rarr; write &rarr; read &rarr; close. Start the server first.</li>
+<li><b>UDP:</b> SOCK_DGRAM, no listen/accept/connect, use <b>sendto / recvfrom</b>.</li>
+</ul>
+<pre class="term">gcc prog.c -o prog &amp;&amp; ./prog</pre>
+</div>
+<div>
+<h3>Wireshark</h3>
+<p style="margin-bottom:2pt"><b>Procedure:</b> <code>sudo wireshark</code> &rarr; interface &rarr; start &rarr; generate traffic &rarr; stop &rarr; filter &rarr; inspect.</p>
+<table class="tight">
+<tr><th>Filter</th><th>Traffic</th><th>Key answers</th></tr>
+<tr><td><code>http</code></td><td>gaia&hellip;/HTTP-wireshark-file1..5.html</td><td>HTTP/1.1; 200 OK; 128 B; conditional GET has If-Modified-Since &rarr; <b>304</b>, no body; file4 = 3 GETs; file5: <b>401</b>, then <i>Authorization: Basic</i> (Base64)</td></tr>
+<tr><td><code>dns</code></td><td>www.ietf.org; <code>nslookup -type=NS mit.edu</code></td><td><b>UDP, port 53</b>; query to local DNS (= nmcli IP4.DNS); type <b>A</b>, 0 answers; response: Name/Type/Class/TTL/Addr; SYN goes to that IP; no new queries for images; NS query: akam.net servers, no IPs</td></tr>
+<tr><td><code>icmp</code></td><td><code>ping</code>, <code>ping -s 2000</code></td><td>Protocol <b>1</b>; header <b>20 B</b>; 84 &minus; 20 = <b>64 B</b> payload; MF = 0, offset 0 = not fragmented; <b>ID + checksum</b> change; 2000 B &rarr; <b>2 fragments</b>: 1st MF = 1, off 0, len 1500; 2nd MF = 0, off <b>1480</b>, len 548</td></tr>
+<tr><td><code>dhcp</code></td><td><code>dhclient -r</code>; <code>dhclient</code></td><td><b>UDP 67/68</b>; DORA; option 53: 1 = Discover, 3 = Request, 5 = ACK, 7 = Release; same xid per exchange; Discover/Request 0.0.0.0 &rarr; 255.255.255.255; server = source of Offer/ACK; offered IP = "Your IP"; relay 0.0.0.0 = none; lease = option 51; Release has no ACK</td></tr>
+</table>
+
+<h3>NS3</h3>
+<pre class="term">cd ~/ns-allinone-3.39/ns-3.39
+cp examples/&lt;folder&gt;/&lt;base&gt;.cc scratch/x.cc
+gedit scratch/x.cc
+./ns3 run scratch/x      # old: ./waf --run scratch/x</pre>
+<table class="tight">
+<tr><th>Exp</th><th>Base file</th><th>Key changes</th></tr>
+<tr><td>CDR/UDP</td><td>traffic-control/traffic-control.cc</td><td>Udp; 3 nodes; 2 links + 2 subnets; delete RED; routing; tch.Uninstall; sink n2; print Tx&minus;Rx</td></tr>
+<tr><td>TCP+UDP</td><td>traffic-control/traffic-control.cc</td><td>4 nodes; links 0-2, 1-2, 2-3; TCP sink :7 + UDP sink :9 on n3; OnOff TCP on n0, UDP on n1; print all flows</td></tr>
+<tr><td>ESS</td><td>tutorial/third.cc</td><td>+flow-monitor include; delete UdpEcho; sink on n4 (csmaNodes.Get(nCsma)); OnOff UDP on STA; FlowMonitor print</td></tr>
+<tr><td>Ad hoc</td><td>wireless/wifi-simple-adhoc.cc</td><td>4 nodes (AdhocWifiMac); delete raw-socket part; 2 flows n0&rarr;n1, n2&rarr;n3; FlowMonitor loop</td></tr>
+<tr><td>Variants</td><td>tcp/tcp-variants-comparison.cc</td><td>tracing = true, flow_monitor = true; run with --transport_prot=TcpNewReno and TcpLinuxReno; gnuplot the cwnd files</td></tr>
+</table>
+<p class="small"><b>Results to quote:</b> CDR 10 Mbps/100p: Tx 39278, Rx 7796, <b>dropped 31482</b> (more bandwidth &rarr; fewer drops). ESS: throughput caps at the 5 Mbps P2P link. Ad hoc: each flow saturates at about 430&ndash;460 kbps on the 1 Mbps channel. TCP+UDP: UDP Tx = rate&times;time/size; TCP backs off. Variants: about 1.98 Mbps each without errors; with 1% loss NewReno 231 kbps, Westwood+ 1748 kbps.</p>
+
+<h3>Numbers to remember</h3>
+<p class="small">HTTP 80 &middot; DNS 53 &middot; DHCP 67/68 &middot; ICMP echo request 8 / reply 0 &middot; IP protocol: ICMP 1, TCP 6, UDP 17 &middot; IPv4 header 20 B &middot; Ethernet MTU 1500 &middot; fragment offset unit 8 B (1480 = 185) &middot; Linux TTL 64 &middot; 200 / 301 / 304 / 401 / 404.</p>
+</div>
+</div>
+</div>

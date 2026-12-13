@@ -1,0 +1,7 @@
+Enter data bits: 1101011011
+Enter generator bits: 10001000000100001
+CRC bits: 1011111011001101
+Transmitted codeword: 11010110111011111011001101
+
+Enter received codeword: 11010110111011111011001101
+Data is VALID (no error detected)

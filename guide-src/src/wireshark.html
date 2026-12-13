@@ -1,0 +1,128 @@
+<h1><span class="kicker">Part B &middot; Wireshark</span>Wireshark experiments</h1>
+<div class="part-intro">Wireshark is Part B in 8 of 14 exercises. The write-up rule is: <i>brief the procedure</i>, then answer the questions with values from <b>your</b> capture. Example values below come from the lab manual's screenshots. Your IPs, times and IDs will differ; the <b>reasons</b> stay the same.</div>
+
+<h2>W0. Common procedure (write this in every Wireshark write-up)</h2>
+<div class="cols">
+  <div style="flex:1.15">
+    <ol class="steps">
+      <li><b>Open Wireshark as root:</b> <code>sudo wireshark</code> in a terminal. Without sudo, interfaces may be missing.</li>
+      <li><b>Select the active interface</b> (the one with a moving traffic line): <code>eno1</code>/<code>enp3s0</code> for wired or <code>wlan0</code>/<code>wlp2s0</code> for Wi-Fi.</li>
+      <li><b>Start the capture</b> (blue shark-fin button).</li>
+      <li><b>Generate the traffic</b>: browser, <code>ping</code>, <code>nslookup</code> or <code>dhclient</code>. See the table.</li>
+      <li><b>Stop the capture</b> (red square).</li>
+      <li><b>Apply the display filter</b> in the "Apply a display filter" bar and press Enter.</li>
+      <li><b>Select a packet.</b> The middle pane shows each layer (Frame &rarr; Ethernet II &rarr; IPv4 &rarr; TCP/UDP &rarr; protocol). Expand with &#9656;. The bottom pane shows the raw bytes.</li>
+      <li><b>Read the fields</b> and answer each question. Save with File &rarr; Save As (.pcapng) if asked.</li>
+    </ol>
+  </div>
+  <div style="flex:1">
+    <table class="tight small">
+      <tr><th>Experiment</th><th>Display filter</th><th>How to generate traffic</th></tr>
+      <tr><td><b>HTTP</b></td><td><code>http</code></td><td>Browser &rarr; the gaia.cs.umass.edu URLs (type the full <code>http://</code>)</td></tr>
+      <tr><td><b>DNS</b></td><td><code>dns</code></td><td>Browser &rarr; <code>http://www.ietf.org</code>, then <code>nslookup -type=NS mit.edu</code></td></tr>
+      <tr><td><b>IP / ICMP</b></td><td><code>icmp</code><br>(fragments: <code>ip.addr==&lt;target IP&gt;</code>)</td><td><code>ping -c 5 www.msrit.edu</code>, then <code>ping -s 2000 -c 3 www.msrit.edu</code></td></tr>
+      <tr><td><b>DHCP</b></td><td><code>dhcp</code><br>(older Wireshark: <code>bootp</code>)</td><td><code>sudo dhclient -r</code> (release) then <code>sudo dhclient</code> (renew)</td></tr>
+    </table>
+    <div class="box warn small">
+      <span class="t">Things that silently ruin a capture</span>
+      <ul>
+        <li><b>HTTP shows nothing:</b> the browser served the page from its cache or switched to https. Clear the cache (Ctrl+Shift+Del), type <code>http://</code> in full, or use Firefox.</li>
+        <li><b>DNS shows nothing:</b> the name is already cached. Run <code>sudo resolvectl flush-caches</code> and clear the browser cache first.</li>
+        <li><b>No packets at all:</b> wrong interface, or Wireshark wasn't started with sudo.</li>
+        <li><b>No <code>dhclient</code>:</b> use <code>nmcli device disconnect eno1</code> then <code>nmcli device connect eno1</code>.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<h2 class="newpage">W1. Trace HTTP, Part A: basic GET and conditional GET <span class="chip">Ex 1 &middot; 14</span></h2>
+<p><b>Problem statement:</b> Trace Hypertext Transfer Protocol using a packet sniffer and packet analyzer. <b>Filter:</b> <code>http</code></p>
+<div class="box plain small"><span class="t">Procedure-specific steps</span>
+Clear the browser cache &rarr; start the capture &rarr; open <code>http://gaia.cs.umass.edu/wireshark-labs/HTTP-wireshark-file1.html</code> (one-line page) &rarr; then open <code>&hellip;/HTTP-wireshark-file2.html</code> and <b>reload it (F5)</b> so the browser sends a <i>conditional</i> GET &rarr; stop &rarr; filter <code>http</code>. You should see GET &rarr; 200 OK (file1), GET &rarr; 200 OK (file2), GET &rarr; 304 Not Modified (file2 again).</div>
+
+<div class="ans"><span class="n">a</span><div class="q">Is your browser running HTTP 1.0 or 1.1? What version is the server running?</div><div class="a"><b>Both HTTP/1.1.</b> The browser's version is at the end of the GET request line (<code>GET /wireshark-labs/HTTP-wireshark-file1.html HTTP/1.1</code>). The server's is at the start of the status line (<code>HTTP/1.1 200 OK</code>).</div></div>
+<div class="ans"><span class="n">b</span><div class="q">What languages does your browser indicate it can accept?</div><div class="a">See the <code>Accept-Language</code> header of the GET, e.g. <code>en-US,en;q=0.9</code>: US English first, then any English. q is the preference weight.</div></div>
+<div class="ans"><span class="n">c</span><div class="q">Status code returned from the server?</div><div class="a"><b>200 OK</b>: the request succeeded and the file is in the response.</div></div>
+<div class="ans"><span class="n">d</span><div class="q">When was the HTML file last modified at the server?</div><div class="a">From the response's <code>Last-Modified</code> header, e.g. <code>Thu, 20 Mar 2025 05:15:01 GMT</code> (manual). Write your own value.</div></div>
+<div class="ans"><span class="n">e</span><div class="q">How many bytes of content are returned?</div><div class="a"><code>Content-Length: 128</code>, so <b>128 bytes</b> (Wireshark also shows "File Data: 128 bytes").</div></div>
+<div class="ans"><span class="n">f</span><div class="q">First GET for file2: is there an IF-MODIFIED-SINCE line?</div><div class="a"><b>No.</b> The cache was empty, so the browser has no copy to validate.</div></div>
+<div class="ans"><span class="n">g</span><div class="q">Did the server explicitly return the file contents? How can you tell?</div><div class="a"><b>Yes.</b> Status <b>200 OK</b>, <code>Content-Length: 371</code>, and a "Line-based text data: text/html" section containing the HTML.</div></div>
+<div class="ans"><span class="n">h</span><div class="q">Second GET for file2: is there an IF-MODIFIED-SINCE line? What follows it?</div><div class="a"><b>Yes.</b> <code>If-Modified-Since:</code> is followed by the <b>Last-Modified date of the copy the browser cached</b> (e.g. <code>Thu, 20 Mar 2025 05:43:01 GMT</code>). There is usually also <code>If-None-Match: "&lt;ETag&gt;"</code>.</div></div>
+<div class="ans"><span class="n">i</span><div class="q">Status code and phrase for the second GET? Did the server return the contents?</div><div class="a"><b>304 Not Modified. No contents.</b> The file hasn't changed since that date, so the server sends headers only and the browser shows its cached copy. This saves bandwidth.</div></div>
+
+<div class="box"><span class="t">Viva in one breath</span>HTTP is an application-layer, request/response protocol on <b>TCP port 80</b>; it is <b>stateless</b>. GET fetches a resource. Status classes: 1xx info, <b>2xx success (200)</b>, <b>3xx redirect (301, 304)</b>, <b>4xx client error (401, 404)</b>, 5xx server error. A <b>conditional GET</b> (If-Modified-Since) lets a cache check freshness. HTTP/1.1 uses persistent connections (Connection: keep-alive).</div>
+
+<h2 class="newpage">W2. Trace HTTP, Part B: long documents, embedded objects, authentication <span class="chip">Ex 1 &middot; 14</span></h2>
+<p class="small">The QB lists Part A and Part B of HTTP as separate question sets. Learn both: exercises 1 and 14 just say "Trace HTTP".</p>
+<h3>Retrieving long documents: <code>&hellip;/HTTP-wireshark-file3.html</code> (the US Bill of Rights)</h3>
+<div class="ans"><span class="n">a</span><div class="q">How many HTTP GET requests did the browser send?</div><div class="a"><b>1</b> for the page (ignore any <code>/favicon.ico</code> request).</div></div>
+<div class="ans"><span class="n">b</span><div class="q">How many data-containing TCP segments carried the single HTTP response?</div><div class="a">Open the response packet and read the line <b>"[N Reassembled TCP Segments (&hellip; bytes)]"</b>. With the cache cleared you get a full 200 OK of about 4.8 KB, which needs <b>about 4 segments</b> at ~1460 bytes each. The manual's screenshot says 2 because its browser got a short 304 from cache. <b>Write the N your capture shows.</b></div></div>
+<div class="ans"><span class="n">c</span><div class="q">Status code and phrase of the response?</div><div class="a"><b>200 OK</b> if the cache was cleared. If the page was cached you'll see 304 Not Modified, as in the manual.</div></div>
+<h3>HTML with embedded objects: <code>&hellip;/HTTP-wireshark-file4.html</code> (page with 2 images)</h3>
+<div class="ans"><span class="n">d</span><div class="q">How many GET requests, and to which IP addresses?</div><div class="a"><b>3 GETs</b>: the HTML file and the Pearson logo (<code>/pearson.png</code>) both go to <b>gaia.cs.umass.edu = 128.119.245.12</b>. The book cover (<code>/8E_cover_small.jpg</code>) goes to its own server (manual: <b>178.79.137.164</b>, which answered 301 Moved Permanently). The images aren't inside the HTML; the HTML only contains their URLs, so the browser fetches each one separately.</div></div>
+<div class="ans"><span class="n">e</span><div class="q">Were the two images downloaded serially or in parallel? Explain.</div><div class="a">Compare the <b>times</b>. If the GET for the 2nd image is sent <i>after</i> the response to the 1st arrives, it's <b>serial</b>. If both GETs go out before either response (often on different TCP ports), it's <b>parallel</b>. Manual: <b>serial</b> (cover GET at 20.51 s, after the logo's 200 OK at 20.29 s). Modern browsers often show parallel. Write what you see and why.</div></div>
+<h3>HTTP authentication: <code>&hellip;/protected_pages/HTTP-wireshark-file5.html</code> (user <code>wireshark-students</code>, password <code>network</code>)</h3>
+<div class="ans"><span class="n">f</span><div class="q">Server's response to the first GET?</div><div class="a"><b>401 Unauthorized</b>, with a <code>WWW-Authenticate: Basic</code> header asking for credentials.</div></div>
+<div class="ans"><span class="n">g</span><div class="q">What new field is in the second GET?</div><div class="a"><code>Authorization: Basic d2lyZXNoYXJrLXN0dWRlbnRzOm5ldHdvcms=</code>. That is <b>Base64</b> of <code>wireshark-students:network</code> (checked). Wireshark even shows "Credentials: wireshark-students:network". Base64 is <b>encoding, not encryption</b>, so anyone sniffing can read the password. That's why HTTPS is needed.</div></div>
+
+<h2 class="newpage">W3. Trace DNS <span class="chip">Ex 3 &middot; 12</span></h2>
+<p><b>Problem statement:</b> Trace Domain Name Server using a packet sniffer and packet analyzer. <b>Filter:</b> <code>dns</code></p>
+<div class="box plain small"><span class="t">Procedure-specific steps</span>
+<code>sudo resolvectl flush-caches</code> and clear the browser cache &rarr; start the capture &rarr; open <code>http://www.ietf.org</code> &rarr; in a terminal run <code>nslookup -type=NS mit.edu</code> &rarr; find your local DNS server with <code>nmcli dev show | grep DNS</code> &rarr; stop &rarr; filter <code>dns</code>.</div>
+<div class="ans"><span class="n">a</span><div class="q">Are the DNS query and response sent over UDP or TCP?</div><div class="a"><b>UDP</b>: the packet details show "User Datagram Protocol". (DNS uses TCP only for zone transfers or very large replies.)</div></div>
+<div class="ans"><span class="n">b</span><div class="q">Destination port of the query? Source port of the response?</div><div class="a">Both are <b>53</b>. The client side uses a random high port.</div></div>
+<div class="ans"><span class="n">c</span><div class="q">To what IP is the query sent? What is your local DNS server's IP (nmcli)? Same?</div><div class="a">The query's destination IP (manual: <b>172.1.2.2</b>, or 10.10.0.1 in another capture) <b>matches</b> an <code>IP4.DNS[&hellip;]</code> entry from <code>nmcli dev show</code>, so <b>yes, they are the same</b>. (<code>nslookup</code> may print "Server: 127.0.0.53". That is Ubuntu's local stub resolver; on the wire the packet goes to the real DNS server.)</div></div>
+<div class="ans"><span class="n">d</span><div class="q">Type of the DNS query? Does it contain any answers?</div><div class="a"><b>Type A</b> (IPv4 address of the host): "Standard query 0x&hellip; A www.ietf.org". <b>No answers</b>: Answer RRs = 0. You may also see AAAA (IPv6) and HTTPS (type 65) queries from modern browsers.</div></div>
+<div class="ans"><span class="n">e</span><div class="q">The DNS response: how many answers? What does each contain?</div><div class="a">Read <code>Answer RRs: N</code>, typically 2&ndash;3 (e.g. a CNAME plus A records). Each answer has <b>Name, Type, Class (IN), TTL, Data length, and the Address</b> (or the alias for a CNAME). The manual's example has 2 answers (two A records).</div></div>
+<div class="ans"><span class="n">f</span><div class="q">Does the destination IP of the next TCP SYN match an address in the DNS response?</div><div class="a"><b>Yes.</b> The SYN goes to the IP from the A record. That's exactly why DNS was queried.</div></div>
+<div class="ans"><span class="n">g</span><div class="q">The page has images. Does your host issue new DNS queries before each image?</div><div class="a"><b>No.</b> The images come from a name already resolved, which is cached locally until its TTL expires.</div></div>
+<h3>With <code>nslookup -type=NS mit.edu</code></h3>
+<div class="ans"><span class="n">h</span><div class="q">To what IP is the query sent? Is it your default local DNS server?</div><div class="a">To the local DNS server (manual: <b>172.1.2.2</b>), so <b>yes</b>, it's the default local DNS server.</div></div>
+<div class="ans"><span class="n">i</span><div class="q">Type of query? Any answers in the query?</div><div class="a"><b>Type NS</b> (name server). <b>No answers</b> in the query.</div></div>
+<div class="ans"><span class="n">j</span><div class="q">Which MIT name servers are in the response? Are their IP addresses given?</div><div class="a">Akamai name servers: <code>ns1-173.akam.net, use2.akam.net, ns1-37.akam.net, use5.akam.net, usw2.akam.net, asia1.akam.net, asia2.akam.net, eur5.akam.net</code> (manual). Their IP addresses are <b>not</b> in this response (Additional RRs = 0); you would need separate A queries.</div></div>
+<div class="box"><span class="t">Viva in one breath</span>DNS maps names to IP addresses. It's a hierarchy: root &rarr; TLD (.org, .edu) &rarr; authoritative servers, with a local (recursive) resolver doing the work for you. <b>UDP port 53.</b> Record types: <b>A</b> (IPv4), <b>AAAA</b> (IPv6), <b>NS</b> (name server), <b>CNAME</b> (alias), <b>MX</b> (mail), PTR (reverse). Answers are cached for their <b>TTL</b>. The Transaction ID matches a response to its query.</div>
+
+<h2 class="newpage">W4. Trace IP and ICMP <span class="chip">Ex 2 &middot; 13</span></h2>
+<p><b>Problem statement:</b> Trace Internet Protocol and Internet Control Message Protocol using Wireshark. <b>Filter:</b> <code>icmp</code></p>
+<div class="box plain small"><span class="t">Procedure-specific steps</span>
+Start the capture &rarr; <code>ping -c 5 www.msrit.edu</code> (normal size) &rarr; <code>ping -s 2000 -c 3 www.msrit.edu</code> (2000-byte data, larger than the 1500-byte MTU, so it gets fragmented) &rarr; stop &rarr; filter <code>icmp</code>. To see <b>both</b> fragments, filter <code>ip.addr == &lt;msrit IP&gt;</code>: the first fragment appears as "Fragmented IP protocol". If msrit.edu doesn't reply, ping <code>8.8.8.8</code>. The QB says <code>-s 2000</code> "changes the MTU", but strictly it changes the <i>packet size</i>; the MTU stays 1500, which is exactly why fragmentation happens.</div>
+<div class="ans"><span class="n">a</span><div class="q">First ICMP Echo Request: what is your computer's IP address?</div><div class="a">The <b>Source</b> address in the IPv4 header (manual: <b>172.1.6.133</b>).</div></div>
+<div class="ans"><span class="n">b</span><div class="q">Value of the upper-layer protocol field?</div><div class="a"><code>Protocol: ICMP (1)</code>, i.e. <b>1</b> (6 would be TCP, 17 UDP).</div></div>
+<div class="ans"><span class="n">c</span><div class="q">Bytes in the IP header? Bytes in the payload? How?</div><div class="a">Header = <b>20 bytes</b> (<code>Header Length: 20 bytes (5)</code>, 5 &times; 4). Total Length = 84, so payload = 84 &minus; 20 = <b>64 bytes</b> (8-byte ICMP header + 56 bytes of ping data).</div></div>
+<div class="ans"><span class="n">d</span><div class="q">Has this datagram been fragmented? How do you know?</div><div class="a"><b>No.</b> <code>More fragments: Not set</code> and <code>Fragment Offset: 0</code>. (Linux ping also sets <code>Don't fragment</code>.)</div></div>
+<div class="ans"><span class="n">e</span><div class="q">Which IP fields always change from one datagram to the next?</div><div class="a"><b>Identification</b> (+1 per datagram) and <b>Header checksum</b> (because the ID changed). The manual also lists TTL, but TTL changes only with <i>traceroute</i>, which raises it deliberately. With plain ping, TTL stays 64.</div></div>
+<div class="ans"><span class="n">f</span><div class="q">Which fields stay constant?</div><div class="a">Version (4), Header length (20), Differentiated services, Flags, Fragment offset, <b>TTL</b>, Protocol (1), <b>Source IP</b>, <b>Destination IP</b>, and Total length (same size every time).</div></div>
+<div class="ans"><span class="n">g</span><div class="q">After <code>ping -s 2000</code>: was the first Echo Request fragmented across more than one datagram?</div><div class="a"><b>Yes, into 2 fragments.</b> 2000 B data + 8 B ICMP = 2008 B, which doesn't fit in a 1500 B MTU (1480 B data + 20 B header per fragment).</div></div>
+<div class="ans"><span class="n">h</span><div class="q">First fragment: what shows it's fragmented? First or later fragment? Length?</div><div class="a"><b>More fragments = 1 (set)</b> means fragmented. <b>Fragment offset = 0</b> means it's the <b>first</b> fragment. Total length = <b>1500 bytes</b>.</div></div>
+<div class="ans"><span class="n">i</span><div class="q">Second fragment: what shows it's not the first? More fragments? Which fields changed?</div><div class="a"><b>Fragment offset = 1480</b> (non-zero, so not first; stored as 185 because the unit is 8 bytes). <b>More fragments = 0</b>, so it's the <b>last</b> one. Changed fields: <b>Total length</b> (1500 &rarr; 548 = 528 + 20), <b>Flags (MF)</b>, <b>Fragment offset</b> and <b>Header checksum</b>. The <b>Identification is the same</b> in both fragments, which is how the receiver reassembles them.</div></div>
+<div class="box"><span class="t">Viva in one breath</span>IP is the connectionless, best-effort network layer. The IPv4 header is 20&ndash;60 bytes. TTL stops packets looping forever (each router subtracts 1). <b>ICMP</b> reports errors and diagnostics; it is carried inside IP with protocol 1. Echo Request = <b>type 8</b>, Echo Reply = <b>type 0</b>, Time Exceeded = 11 (used by traceroute), Destination Unreachable = 3. Fragmentation uses ID, flags (DF, MF) and offset (8-byte units).</div>
+
+<h2 class="newpage">W5. Trace DHCP <span class="chip">Ex 4 &middot; 10</span></h2>
+<p><b>Problem statement:</b> Trace Dynamic Host Configuration Protocol using Wireshark. <b>Filter:</b> <code>dhcp</code> (older versions: <code>bootp</code>)</p>
+<div class="cols">
+  <div style="flex:1">
+    <div class="box plain small"><span class="t">Procedure-specific steps</span>
+    Start the capture &rarr; <code>sudo dhclient -r</code> (release the IP) &rarr; <code>sudo dhclient</code> (or <code>sudo dhclient eno1</code>) to get a new one &rarr; optionally repeat &rarr; stop &rarr; filter <code>dhcp</code>. Expect: Release, then <b>Discover &rarr; Offer &rarr; Request &rarr; ACK</b> ("DORA").</div>
+    <p class="small"><b>Answers use the manual's capture:</b> client MAC <code>94:08:53:be:94:f9</code>, server <b>192.168.4.1</b>, offered IP <b>192.168.4.65</b>, lease 14400 s.</p>
+  </div>
+  <div style="flex:1.1"><div class="fig"><div class="cap">DORA: the four-message exchange</div>{{svg:dora.svg}}</div></div>
+</div>
+<div class="ans"><span class="n">0</span><div class="q">Are DHCP messages sent over UDP or TCP?</div><div class="a"><b>UDP</b>: client port <b>68</b>, server port <b>67</b>.</div></div>
+<div class="ans"><span class="n">a</span><div class="q">Link-layer (Ethernet) address of your host?</div><div class="a">The Ethernet "Src" of the Discover, also the "Client MAC address" field (manual: <code>94:08:53:be:94:f9</code>).</div></div>
+<div class="ans"><span class="n">b</span><div class="q">What differentiates the Discover from the Request?</div><div class="a"><b>Option 53, DHCP Message Type</b>: Discover = <b>1</b>, Request = <b>3</b>. The Request also carries <b>Option 50 (Requested IP Address)</b> and <b>Option 54 (DHCP Server Identifier)</b>.</div></div>
+<div class="ans"><span class="n">c</span><div class="q">Transaction IDs of the first four messages, and of the second set? Purpose?</div><div class="a">All four messages of one exchange share <b>one ID</b> (manual: <code>0xe8cf7c7</code>). The next exchange uses a <b>new</b> one (Request/ACK <code>0xcd904af7</code>, next DORA <code>0x310009f7</code>). <b>Purpose:</b> the client picks it at random and the server copies it, so the client can match replies to its own requests.</div></div>
+<div class="ans"><span class="n">d</span><div class="q">The IP isn't confirmed until the end. What source/destination IPs are used in the four messages?</div><div class="a">
+  <table class="tight small" style="width:auto;margin:2pt 0">
+    <tr><th>Message</th><th>Source IP</th><th>Destination IP</th></tr>
+    <tr><td>Discover</td><td>0.0.0.0</td><td>255.255.255.255 (broadcast)</td></tr>
+    <tr><td>Offer</td><td>192.168.4.1 (server)</td><td>192.168.4.65 (or broadcast)</td></tr>
+    <tr><td>Request</td><td>0.0.0.0</td><td>255.255.255.255 (broadcast)</td></tr>
+    <tr><td>ACK</td><td>192.168.4.1 (server)</td><td>192.168.4.65 (or broadcast)</td></tr>
+  </table>The client uses 0.0.0.0 because it has no address yet, and broadcasts because it doesn't know the server.</div></div>
+<div class="ans"><span class="n">e</span><div class="q">IP address of your DHCP server?</div><div class="a">The <b>source IP of the Offer/ACK</b>, also Option 54 "DHCP Server Identifier": <b>192.168.4.1</b>. <span style="color:var(--bad)">(The manual writes 192.168.4.65 here, but that's the client's address. Don't copy that mistake.)</span></div></div>
+<div class="ans"><span class="n">f</span><div class="q">What IP does the server offer? Which message contains it?</div><div class="a">The <b>DHCP Offer</b>, in the field <code>Your (client) IP address: 192.168.4.65</code>.</div></div>
+<div class="ans"><span class="n">g</span><div class="q">What shows there is no relay agent? Is there one in your experiment?</div><div class="a"><code>Relay agent IP address: 0.0.0.0</code> (giaddr = 0) means <b>no relay agent</b>. If a relay were used, this field would hold its IP.</div></div>
+<div class="ans"><span class="n">h</span><div class="q">Purpose of the lease time? How long is yours?</div><div class="a">The lease is how long the client may use the IP before it must renew. The server reclaims it if not renewed. <b>Option 51</b>: manual = <b>14400 s = 4 hours</b>. The client tries to renew at half the lease (T1).</div></div>
+<div class="ans"><span class="n">i</span><div class="q">Purpose of DHCP Release? Does the server acknowledge it?</div><div class="a">Release (<b>Option 53 = 7</b>) tells the server the client no longer needs the IP, so it can be reused. <b>The server sends no ACK.</b> If the Release is lost, the IP simply returns to the pool when the lease expires.</div></div>
+<p class="small"><b>Also in the manual:</b> (k) the <b>Router</b> option (3) gives the default gateway and the <b>Subnet Mask</b> option (1) gives the mask. (l) <b>ARP</b> packets appear during the exchange: hosts resolve IP &rarr; MAC, and the client may check that the offered IP isn't already in use.</p>
+<div class="box"><span class="t">Viva in one breath</span>DHCP automatically gives a host its IP address, subnet mask, default gateway (router), DNS server and lease time, using <b>DORA</b> over <b>UDP 67/68</b>. It's built on BOOTP, which is why the old filter name is <code>bootp</code>.</div>

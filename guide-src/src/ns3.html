@@ -1,0 +1,291 @@
+<h1><span class="kicker">Part B &middot; NS3</span>NS3 simulations</h1>
+<div class="part-intro">NS3 is Part B in 6 of 14 exercises. You never write a simulation from scratch: you <b>copy an example that ships with NS3 into <code>scratch/</code>, edit it, and run it</b>. Each experiment below is in the lab's write-up order: problem &rarr; topology &rarr; base file &rarr; changes &rarr; results. All five programs were built and run on <b>ns-3.39</b>. In the code, <span class="legend-chg" style="background:#dff3e4">green = added</span>, <span class="legend-chg" style="background:#e1edfb">blue = changed</span> and <span class="legend-chg" style="background:#fbe3e1">red = deleted</span> relative to the base file.</div>
+
+<h2>N0. The NS3 method (same for all five)</h2>
+<div class="cols">
+  <div style="flex:1.1">
+    <ol class="steps">
+      <li><b>Go to the NS3 folder:</b> <code>cd ~/ns-allinone-3.39/ns-3.39</code> (check the version with <code>ls ~</code>).</li>
+      <li><b>Copy the base example into scratch/ under a new name:</b><br><code>cp examples/tutorial/third.cc scratch/ess.cc</code></li>
+      <li><b>Edit</b> with <code>gedit scratch/ess.cc</code> and make the changes listed for that experiment.</li>
+      <li><b>Run</b> with <code>./ns3 run scratch/ess</code>. It compiles automatically, and the statistics print in the terminal. With parameters: <code>./ns3 run "scratch/ess --dataRate=2Mbps"</code>.<br><span class="small muted">Older NS3 (&le; 3.35): <code>./waf --run scratch/ess</code>.</span></li>
+    </ol>
+  </div>
+  <div style="flex:1">
+    <table class="tight small">
+      <tr><th>Experiment</th><th>Base file (copy this)</th></tr>
+      <tr><td>N1 CDR over UDP</td><td><code>examples/traffic-control/traffic-control.cc</code></td></tr>
+      <tr><td>N2 TCP and UDP, 4 nodes</td><td><code>examples/traffic-control/traffic-control.cc</code></td></tr>
+      <tr><td>N3 Extended Service Set</td><td><code>examples/tutorial/third.cc</code></td></tr>
+      <tr><td>N4 Infrastructure-less</td><td><code>examples/wireless/wifi-simple-adhoc.cc</code></td></tr>
+      <tr><td>N5 TCP variants</td><td><code>examples/tcp/tcp-variants-comparison.cc</code></td></tr>
+    </table>
+    <div class="box warn small"><span class="t">Two manual typos (checked against ns-3.39)</span>
+    The manual says <code>traffic-control-simple.cc</code>; that file doesn't exist, the real one is <b><code>traffic-control.cc</code></b>. For TCP variants the manual repeats "Example/Wireless, wifi_simple_adhoc.cc", but the real base is <b><code>examples/tcp/tcp-variants-comparison.cc</code></b>.</div>
+  </div>
+</div>
+
+<h3>The two blocks you copy from <code>traffic-control.cc</code> into any program</h3>
+<p class="small">Most of your typing is these two blocks. They're already in <code>traffic-control.cc</code>, so for third.cc or wifi-simple-adhoc.cc open both files and copy-paste. <b>Block 1, the traffic:</b> a <code>PacketSink</code> (receiver) on the destination node, and an <code>OnOff</code> app (constant-rate sender) on the source node. <b>Block 2, the statistics:</b> <code>FlowMonitor</code>, which counts Tx/Rx packets, delay and throughput for every flow.</p>
+{{excerpt:ns3/cdr-udp.cc|    // Flow|    apps.Stop(Seconds(simulationTime + 0.1));}}
+{{excerpt:ns3/cdr-udp.cc|    FlowMonitorHelper flowmon;|              << std::endl; // ADDED: answer to}}
+
+<div class="cols">
+  <div>
+    <div class="box bad small"><span class="t">Error &rarr; fix</span>
+      <ul>
+        <li><b>"incomplete type Ipv4FlowClassifier"</b>: add <code>#include "ns3/flow-monitor-module.h"</code>.</li>
+        <li><b>"devices1 / interfaces1 was not declared"</b>: you renamed one place but not the other. Names must match.</li>
+        <li><b>Rx Packets = 0</b>: the remote address in OnOff isn't the address of the node that has the PacketSink, the ports differ, or <code>PopulateRoutingTables()</code> is missing on a multi-hop topology.</li>
+        <li><b>Nothing printed</b>: Simulator::Run() never returns because there is no <code>Simulator::Stop</code>, or the print block is inside a disabled <code>if</code>.</li>
+      </ul>
+    </div>
+  </div>
+  <div>
+    <div class="box small"><span class="t">Optional: visualization with NetAnim (tested)</span>
+      Add the include, then 2 lines before <code>Simulator::Run()</code>:
+<pre class="code">#include "ns3/netanim-module.h"
+AnimationInterface anim("cdr-udp.xml");
+// wired nodes need a position:
+anim.SetConstantPosition(nodes.Get(0), 10, 50);</pre>
+      Run the program, open NetAnim (<code>~/ns-allinone-3.39/netanim-*/NetAnim</code>), load the .xml and press Play. Generating <code>cdr-udp.xml</code> was tested on ns-3.39.
+    </div>
+  </div>
+</div>
+
+<h2 class="newpage">N1. CDR over UDP: queue size, bandwidth, dropped packets <span class="chip">Ex 5</span></h2>
+<p><b>1. Problem statement:</b> Design and simulate a wired network with duplex links between 'n' nodes with CDR over UDP. Set the queue size, vary the bandwidth and find the number of packets dropped. <span class="small muted">(CDR = constant data rate, the same idea as CBR in NS2. In NS3 it's an OnOff app with OnTime = 1 and OffTime = 0, i.e. always on.)</span></p>
+<div class="label">2. Topology</div>
+<div class="fig">{{svg:topo_cdr.svg}}</div>
+<p><b>3. Base file:</b> <code>examples/traffic-control/traffic-control.cc</code> &rarr; <code>cp examples/traffic-control/traffic-control.cc scratch/cdr-udp.cc</code></p>
+<p><b>4. Changes</b> (the base file has 2 nodes, TCP, a RED queue disc and queue size 1p):</p>
+<ol class="small">
+  <li><code>transportProt = "Tcp"</code> &rarr; <code>"Udp"</code>.</li>
+  <li><code>nodes.Create(2)</code> &rarr; <code>nodes.Create(3)</code>.</li>
+  <li>Add string variables <code>bandwidth = "10Mbps"</code> and <code>queueSize = "100p"</code> (plus two <code>cmd.AddValue</code> lines), and use them in <code>SetDeviceAttribute("DataRate", &hellip;)</code> and <code>SetQueue(&hellip;"MaxSize", &hellip;)</code>. Now you can vary them from the command line. Alternatively, just edit the strings and re-run.</li>
+  <li>Two links: <code>devices = Install(nodes.Get(0), nodes.Get(1))</code> and a new <code>devices1 = Install(nodes.Get(1), nodes.Get(2))</code>.</li>
+  <li><b>Delete</b> the <code>TrafficControlHelper</code> RED block and the trace connections that use <code>q</code>, <code>nd</code> and <code>queue</code>.</li>
+  <li>Second subnet: <code>address.SetBase("10.1.2.0", &hellip;)</code> &rarr; <code>interfaces1 = address.Assign(devices1)</code>. Then add <code>Ipv4GlobalRoutingHelper::PopulateRoutingTables();</code>.</li>
+  <li><b>Add 3 lines</b> <code>TrafficControlHelper tch; tch.Uninstall(devices); tch.Uninstall(devices1);</code>. <i>Why:</i> NS3 quietly adds its own 10240-packet queue (FqCoDel) to every link. Without these lines, changing the queue size has <b>no effect at all</b>. I tested this: drops were 27443 for 10p, 100p and 1000p alike.</li>
+  <li>Sink on <code>nodes.Get(2)</code>, OnOff on <code>nodes.Get(0)</code>, remote address <code>interfaces1.GetAddress(1)</code> (n2 = 10.1.2.2).</li>
+  <li>Print <code>Packets Dropped = txPackets &minus; rxPackets</code>. <b>Delete</b> the final "Application statistics" and "TC Layer statistics" lines (they use <code>q</code>, which no longer exists, so they won't compile).</li>
+</ol>
+{{excerpt:ns3/cdr-udp.cc|    NodeContainer nodes;|    tch.Uninstall(devices1);}}
+<div class="cols">
+  <div>
+    <div class="label">Run</div>
+<pre class="term">./ns3 run scratch/cdr-udp
+./ns3 run "scratch/cdr-udp --bandwidth=5Mbps"
+./ns3 run "scratch/cdr-udp --queueSize=500p"</pre>
+    <div class="label">5. Output (default: 10 Mbps, 100p)</div>
+    {{out:ns3_cdr-udp.txt}}
+  </div>
+  <div>
+    <div class="label">Results: vary the bandwidth (queue 100p)</div>
+    <table class="tight small">
+      <tr><th>Bandwidth</th><th class="num">Tx</th><th class="num">Rx</th><th class="num">Dropped</th><th class="num">Thr. (Mbps)</th><th class="num">Delay</th></tr>
+      <tr><td>1 Mbps</td><td class="num">39278</td><td class="num">870</td><td class="num">38408</td><td class="num">1.00</td><td class="num">1.14 s</td></tr>
+      <tr><td>5 Mbps</td><td class="num">39278</td><td class="num">3948</td><td class="num">35330</td><td class="num">4.99</td><td class="num">242 ms</td></tr>
+      <tr><td>10 Mbps</td><td class="num">39278</td><td class="num">7796</td><td class="num">31482</td><td class="num">9.99</td><td class="num">124 ms</td></tr>
+      <tr><td>20 Mbps</td><td class="num">39278</td><td class="num">15492</td><td class="num">23786</td><td class="num">19.97</td><td class="num">64 ms</td></tr>
+      <tr><td>40 Mbps</td><td class="num">39278</td><td class="num">30884</td><td class="num">8394</td><td class="num">39.95</td><td class="num">34 ms</td></tr>
+      <tr><td>60 Mbps</td><td class="num">39278</td><td class="num">39278</td><td class="num"><b>0</b></td><td class="num">50.97</td><td class="num">4.4 ms</td></tr>
+    </table>
+    <div class="label">Results: set the queue size (bandwidth 10 Mbps)</div>
+    <table class="tight small">
+      <tr><th>Queue</th><th class="num">Rx</th><th class="num">Dropped</th><th class="num">Mean delay</th></tr>
+      <tr><td>5p</td><td class="num">7701</td><td class="num">31577</td><td class="num">12 ms</td></tr>
+      <tr><td>50p</td><td class="num">7746</td><td class="num">31532</td><td class="num">65 ms</td></tr>
+      <tr><td>100p</td><td class="num">7796</td><td class="num">31482</td><td class="num">124 ms</td></tr>
+      <tr><td>500p</td><td class="num">8196</td><td class="num">31082</td><td class="num">575 ms</td></tr>
+      <tr><td>2000p</td><td class="num">9696</td><td class="num">29582</td><td class="num">2.07 s</td></tr>
+    </table>
+  </div>
+</div>
+<div class="box good"><span class="t">Observations (write these under "Results")</span>
+<ol>
+  <li>The UDP source always sends 39278 packets (50 Mbps for 9.1 s). <b>UDP has no congestion control</b>, so it never slows down.</li>
+  <li><b>As bandwidth increases, packets dropped decrease.</b> Throughput &asymp; link bandwidth until it exceeds the offered load (&asymp;51 Mbps with headers). After that, drops are 0.</li>
+  <li><b>A bigger queue drops slightly fewer packets but adds a lot of delay</b> (12 ms &rarr; 2 s). A small queue drops more but keeps delay low. Drops happen at the queue of the bottleneck link (n0 &rarr; n1).</li>
+</ol></div>
+
+<h2 class="newpage">N2. TCP and UDP on a 4-node point-to-point network <span class="chip">Ex 6</span></h2>
+<p><b>1. Problem statement:</b> Simulate a four-node point-to-point network with links n0-n2, n1-n2 and n2-n3. Apply a TCP agent between n0-n3 and a UDP agent between n1-n3. Apply relevant applications over TCP and UDP by changing the parameters, and determine the number of packets sent by TCP/UDP.</p>
+<div class="label">2. Topology</div>
+<div class="fig">{{svg:topo_tcpudp.svg}}</div>
+<p><b>3. Base file:</b> <code>examples/traffic-control/traffic-control.cc</code> &rarr; <code>scratch/tcp-udp.cc</code></p>
+<p><b>4. Changes:</b></p>
+<ol class="small">
+  <li><code>nodes.Create(4)</code>. Three links, exactly as asked: <code>d02</code> (n0-n2), <code>d12</code> (n1-n2), <code>d23</code> (n2-n3). Delete the RED queue-disc block.</li>
+  <li>Three subnets: 10.1.1.0, 10.1.2.0, 10.1.3.0. Add <code>PopulateRoutingTables()</code>. n3's address is <code>i23.GetAddress(1)</code> = 10.1.3.2.</li>
+  <li><b>TCP:</b> PacketSink (<code>TcpSocketFactory</code>, port 7) on n3, and OnOff (<code>TcpSocketFactory</code>) on n0 &rarr; 10.1.3.2:7.</li>
+  <li><b>UDP:</b> a second PacketSink (<code>UdpSocketFactory</code>, port 9) on n3, and OnOff (<code>UdpSocketFactory</code>) on n1 &rarr; 10.1.3.2:9, starting at 1.5 s.</li>
+  <li>Parameters <code>tcpRate</code>, <code>udpRate</code> and <code>bandwidth</code> as command-line values, so you can "change the parameters".</li>
+  <li>Replace the single-flow print with a loop over <b>all flows</b> (protocol, Tx, Rx, dropped, throughput).</li>
+</ol>
+<div class="box warn small"><span class="t">Don't copy the manual's version of this one</span>Its links are n0-n1, n1-n2, n3-n1 and n1-n2 again, which isn't the asked topology. It also calls <code>interfaces1.GetAddress(2)</code> on a 2-address container (out of range) and sends UDP to n2 while the sink is on n3. The version here follows the question exactly and was run.</div>
+{{excerpt:ns3/tcp-udp.cc|    // ---- TCP flow: n0 -> n3 (port 7) ----|    apps1.Stop(Seconds(simulationTime + 0.1));}}
+<div class="cols">
+  <div>
+    <div class="label">Run</div>
+<pre class="term">./ns3 run scratch/tcp-udp
+./ns3 run "scratch/tcp-udp --udpRate=8Mbps"</pre>
+    <div class="label">5. Output (default: TCP 5 Mbps, UDP 5 Mbps, links 10 Mbps)</div>
+    {{out:ns3_tcp-udp.txt}}
+  </div>
+  <div>
+    <div class="label">Results: packets sent by TCP / UDP while changing parameters</div>
+    <table class="tight small">
+      <tr><th>TCP / UDP rate, links</th><th class="num">TCP Tx</th><th class="num">TCP Mbps</th><th class="num">UDP Tx</th><th class="num">UDP drop</th><th class="num">UDP Mbps</th></tr>
+      <tr><td>2 / 2 Mbps, 10 Mbps</td><td class="num">1573</td><td class="num">2.07</td><td class="num">1484</td><td class="num">0</td><td class="num">2.04</td></tr>
+      <tr><td>5 / 5 Mbps, 10 Mbps</td><td class="num">3565</td><td class="num">4.57</td><td class="num">3712</td><td class="num">6</td><td class="num">5.03</td></tr>
+      <tr><td>5 / 8 Mbps, 10 Mbps</td><td class="num">3249</td><td class="num">4.08</td><td class="num">5939</td><td class="num">1454</td><td class="num">5.96</td></tr>
+      <tr><td>8 / 8 Mbps, 10 Mbps</td><td class="num">2749</td><td class="num">3.54</td><td class="num">5939</td><td class="num">702</td><td class="num">6.83</td></tr>
+      <tr><td>5 / 5 Mbps, <b>5 Mbps</b></td><td class="num">1222</td><td class="num">1.46</td><td class="num">3712</td><td class="num">827</td><td class="num">3.72</td></tr>
+    </table>
+    <div class="box good small"><span class="t">Observations</span>
+    <ol>
+      <li><b>Packets sent by UDP = rate &times; time / packet size</b>, whatever the network does: 5 Mbps &times; 8.6 s / (1448&times;8 bits) = <b>3712</b>, exactly as printed.</li>
+      <li>When n2&rarr;n3 is congested, <b>TCP sends fewer packets</b> (congestion control backs off) while <b>UDP keeps sending</b>. UDP takes the bigger share and TCP is starved: in the last row TCP gets 1.46 Mbps and UDP 3.72 Mbps.</li>
+      <li><b>Flow 2 is TCP's ACKs</b> (n3 &rarr; n0). TCP is two-way; UDP is one-way with no ACKs.</li>
+    </ol></div>
+  </div>
+</div>
+
+<h2 class="newpage">N3. Extended Service Set (wireless LAN) <span class="chip">Ex 7 &middot; 9</span></h2>
+<p><b>1. Problem statement:</b> Design and simulate a simple Extended Service Set with transmitting nodes in a wireless LAN, and determine the performance with respect to transmission of packets.</p>
+<div class="label">2. Topology (third.cc: STAs + AP form a BSS, joined to a wired LAN by the distribution system)</div>
+<div class="fig">{{svg:topo_ess.svg}}</div>
+<p><b>3. Base file:</b> <code>examples/tutorial/third.cc</code> &rarr; <code>cp examples/tutorial/third.cc scratch/ess.cc</code></p>
+<p><b>4. Changes</b> (third.cc already builds the whole topology; you only replace the traffic and add statistics):</p>
+<ol class="small">
+  <li>Add <code>#include "ns3/flow-monitor-module.h"</code>, plus <code>simulationTime = 10.0</code> and an optional <code>dataRate</code> variable.</li>
+  <li><b>Delete</b> the <code>UdpEchoServer</code> / <code>UdpEchoClient</code> block, and the two <code>LogComponentEnable</code> lines for echo.</li>
+  <li>Paste the <b>Flow block</b> from traffic-control.cc: PacketSink (UDP, port 7) on <code>csmaNodes.Get(nCsma)</code> (n4), OnOff (UDP) on <code>wifiStaNodes.Get(0)</code>, remote <code>csmaInterfaces.GetAddress(nCsma)</code> (10.1.2.4).</li>
+  <li>Paste the <b>FlowMonitor + statistics block</b> and set <code>Simulator::Stop(simulationTime + 5)</code> before <code>Simulator::Run()</code>.</li>
+</ol>
+<div class="box warn small"><span class="t">Fix vs the manual</span>The manual installs the sink on <code>csmaNodes.Get(2)</code> but sends to <code>csmaInterfaces.GetAddress(nCsma)</code>, which is n4. Sink node and destination address must be the <b>same node</b>.</div>
+{{excerpt:ns3/ess.cc|    // DELETED: UdpEchoServer / UdpEchoClient block.|    apps.Stop(Seconds(simulationTime + 0.1));}}
+<div class="cols">
+  <div>
+    <div class="label">Run</div>
+<pre class="term">./ns3 run scratch/ess
+./ns3 run "scratch/ess --dataRate=2Mbps"</pre>
+    <div class="label">5. Output (default 50 Mbps offered)</div>
+    {{out:ns3_ess.txt}}
+  </div>
+  <div>
+    <div class="label">Results: performance vs offered load</div>
+    <table class="tight small">
+      <tr><th>STA rate</th><th class="num">Tx</th><th class="num">Rx</th><th class="num">Dropped</th><th class="num">Thr. (Mbps)</th><th class="num">Delay</th></tr>
+      <tr><td>1 Mbps</td><td class="num">785</td><td class="num">785</td><td class="num">0</td><td class="num">1.02</td><td class="num">4.6 ms</td></tr>
+      <tr><td>2 Mbps</td><td class="num">1571</td><td class="num">1571</td><td class="num">0</td><td class="num">2.04</td><td class="num">4.6 ms</td></tr>
+      <tr><td>4 Mbps</td><td class="num">3142</td><td class="num">3141</td><td class="num">1</td><td class="num">4.08</td><td class="num">4.6 ms</td></tr>
+      <tr><td>5 Mbps</td><td class="num">3927</td><td class="num">3926</td><td class="num">1</td><td class="num">5.00</td><td class="num">103 ms</td></tr>
+      <tr><td>10 Mbps</td><td class="num">7855</td><td class="num">4823</td><td class="num">3032</td><td class="num">5.00</td><td class="num">1.79 s</td></tr>
+      <tr><td>50 Mbps</td><td class="num">39278</td><td class="num">5465</td><td class="num">33813</td><td class="num">4.97</td><td class="num">5.53 s</td></tr>
+    </table>
+    <div class="box good small"><span class="t">Observations</span>
+    <ol>
+      <li>Packets travel STA &rarr; (wireless) &rarr; AP &rarr; P2P &rarr; LAN &rarr; n4. That is communication across the ESS through the distribution system.</li>
+      <li>Up to 4 Mbps, almost every packet is delivered with about 4.6 ms delay. Above that, <b>throughput saturates at about 5 Mbps</b>, set by the <b>5 Mbps P2P link</b> (the bottleneck), not by Wi-Fi.</li>
+      <li>Overloading the bottleneck only increases drops and queueing delay. At 50 Mbps, 86% of packets are dropped and delay reaches 5.5 s.</li>
+    </ol></div>
+  </div>
+</div>
+
+<h2 class="newpage">N4. Infrastructure-less (ad hoc) network, two flows <span class="chip">Ex 8</span></h2>
+<p><b>1. Problem statement:</b> Design and simulate an infrastructure-less network, generate two traffic flows between nodes and analyse its performance.</p>
+<div class="label">2. Topology</div>
+<div class="fig">{{svg:topo_adhoc.svg}}</div>
+<p><b>3. Base file:</b> <code>examples/wireless/wifi-simple-adhoc.cc</code> &rarr; <code>cp examples/wireless/wifi-simple-adhoc.cc scratch/adhoc.cc</code></p>
+<p><b>4. Changes</b> (the base file has 2 nodes and sends one raw broadcast packet):</p>
+<ol class="small">
+  <li>Add includes <code>applications-module.h</code> and <code>flow-monitor-module.h</code>.</li>
+  <li><code>c.Create(2)</code> &rarr; <code>c.Create(4)</code>, and add two positions to the <code>ListPositionAllocator</code>. Keep <code>AdhocWifiMac</code>: no AP and no SSID is what makes it infrastructure-less.</li>
+  <li><b>Delete</b> the raw-socket test (the <code>ReceivePacket</code> / <code>GenerateTraffic</code> functions, and <code>recvSink</code> / <code>source</code> plus <code>ScheduleWithContext</code> in main).</li>
+  <li><b>Two flows</b> (the Flow block used twice): Flow 1 n0 &rarr; n1 (sink on n1), Flow 2 n2 &rarr; n3 (sink on n3), UDP OnOff, 1000-byte packets, <code>dataRate</code> per flow.</li>
+  <li>FlowMonitor and a loop that prints Tx, Rx, dropped, throughput and delay for each flow.</li>
+</ol>
+<div class="box warn small"><span class="t">Fix vs the manual</span>The manual creates only <b>one</b> flow, and sends it to <code>i.GetAddress(1)</code> while the sink sits on <code>c.Get(2)</code>, so TCP can't connect and nothing is received. Here every flow's sink and destination are the same node, and there are two flows as asked.</div>
+{{excerpt:ns3/adhoc.cc|    // Flow 1 : n0 -> n1|    apps2.Stop(Seconds(simulationTime + 0.1));}}
+<div class="cols">
+  <div>
+    <div class="label">Run</div>
+<pre class="term">./ns3 run scratch/adhoc
+./ns3 run "scratch/adhoc --dataRate=600kbps"</pre>
+    <div class="label">5. Output (default 400 kbps per flow)</div>
+    {{out:ns3_adhoc.txt}}
+  </div>
+  <div>
+    <div class="label">Results: both flows share one 1 Mbps channel</div>
+    <table class="tight small">
+      <tr><th>Rate / flow</th><th>Flow</th><th class="num">Tx</th><th class="num">Rx</th><th class="num">Drop</th><th class="num">Thr. kbps</th><th class="num">Delay</th></tr>
+      <tr><td rowspan="2">200 kbps</td><td>1</td><td class="num">227</td><td class="num">227</td><td class="num">0</td><td class="num">206</td><td class="num">8.8 ms</td></tr>
+      <tr><td>2</td><td class="num">214</td><td class="num">214</td><td class="num">0</td><td class="num">206</td><td class="num">8.8 ms</td></tr>
+      <tr><td rowspan="2">400 kbps</td><td>1</td><td class="num">454</td><td class="num">454</td><td class="num">0</td><td class="num">411</td><td class="num">19 ms</td></tr>
+      <tr><td>2</td><td class="num">429</td><td class="num">429</td><td class="num">0</td><td class="num">412</td><td class="num">20 ms</td></tr>
+      <tr><td rowspan="2">600 kbps</td><td>1</td><td class="num">682</td><td class="num">517</td><td class="num">165</td><td class="num">443</td><td class="num">430 ms</td></tr>
+      <tr><td>2</td><td class="num">645</td><td class="num">473</td><td class="num">172</td><td class="num">428</td><td class="num">451 ms</td></tr>
+      <tr><td rowspan="2">1 Mbps</td><td>1</td><td class="num">1137</td><td class="num">538</td><td class="num">599</td><td class="num">461</td><td class="num">447 ms</td></tr>
+      <tr><td>2</td><td class="num">1074</td><td class="num">464</td><td class="num">610</td><td class="num">420</td><td class="num">481 ms</td></tr>
+    </table>
+    <div class="box good small"><span class="t">Observations</span>
+    <ol>
+      <li>No AP: nodes talk directly using <b>CSMA/CA</b> on one shared channel (802.11b, 1 Mbps).</li>
+      <li>While the total offered load (2 &times; rate) is below about 0.85 Mbps, both flows get everything with low delay.</li>
+      <li>Above capacity, <b>each flow saturates at about 430&ndash;460 kbps</b>, a fair share of the channel. Drops and delay rise sharply.</li>
+    </ol></div>
+  </div>
+</div>
+
+<h2 class="newpage">N5. Two TCP variants (Reno and Tahoe) on a wired network <span class="chip">Ex 11</span></h2>
+<p><b>1. Problem statement:</b> Design a wired network with 'n' nodes to observe the performance of two TCP variants (Reno and Tahoe). Simulate the designed network and observe the network performance.</p>
+<div class="label">2. Topology (dumbbell built by the example; 1 flow = 3 nodes)</div>
+<div class="fig">{{svg:topo_tcpv.svg}}</div>
+<p><b>3. Base file:</b> <code>examples/tcp/tcp-variants-comparison.cc</code> &rarr; <code>cp examples/tcp/tcp-variants-comparison.cc scratch/tcp-variants.cc</code></p>
+<p><b>4. Changes</b> (the topology is already built; you mostly switch things on):</p>
+<ol class="small">
+  <li><code>bool tracing = false;</code> &rarr; <b><code>true</code></b>, which writes <code>&lt;prefix&gt;-cwnd.data</code>, <code>-ssth.data</code> and <code>-rtt.data</code> for graphs.</li>
+  <li><code>bool flow_monitor = false;</code> &rarr; <b><code>true</code></b>, which writes <code>&lt;prefix&gt;.flowmonitor</code> (XML). <span class="muted">Both are already <code>true</code> in the manual's listing. In ns-3.39 they default to false, and then the program prints nothing and writes no files (I hit this).</span></li>
+  <li>Optional: <code>#include "ns3/flow-monitor-module.h"</code> and a statistics block after <code>SerializeToXmlFile</code>, so Tx, Rx, lost and throughput print on screen.</li>
+  <li>Choose the variant when you run it: <code>--transport_prot=&hellip;</code>. Use <code>--num_flows=2</code> for more nodes (n = 2&times;flows + 1).</li>
+</ol>
+<div class="box warn"><span class="t">Important: there is no "Tahoe" in NS3</span>NS3 removed the separate Tahoe and Reno classes (from ns-3.25 on). Available: <code>TcpNewReno</code> (Reno-family, the default), <code>TcpLinuxReno</code>, <code>TcpWestwoodPlus</code>, <code>TcpCubic</code>, <code>TcpVegas</code>&hellip; Compare <b>TcpNewReno</b> (Reno) with a second variant: <b>TcpLinuxReno</b> is closest to classic Reno, or use whatever your faculty used. Saying "Tahoe isn't implemented in ns-3, so I compared NewReno with LinuxReno" in the viva shows you understand it.</div>
+{{excerpt:ns3/tcp-variants.cc|    bool tracing = true;|    bool flow_monitor = true;}}
+<div class="cols">
+  <div>
+    <div class="label">Run twice, then plot cwnd with gnuplot</div>
+<pre class="term">./ns3 run "scratch/tcp-variants --transport_prot=TcpNewReno --prefix_name=NewReno"
+./ns3 run "scratch/tcp-variants --transport_prot=TcpLinuxReno --prefix_name=LinuxReno"
+gnuplot
+gnuplot&gt; set xlabel "Time (s)"; set ylabel "cwnd (bytes)"
+gnuplot&gt; plot "NewReno-cwnd.data" using 1:2 with lines title "NewReno", \
+               "LinuxReno-cwnd.data" using 1:2 with lines title "LinuxReno"</pre>
+    <div class="label">5. Output of the two runs (100 s, 2 Mbps bottleneck)</div>
+    <div class="cols"><div>{{out:ns3_tcpv_newreno.txt}}</div><div>{{out:ns3_tcpv_linuxreno.txt}}</div></div>
+  </div>
+</div>
+<div class="label">What your gnuplot graph should look like (made from the real cwnd traces of these runs)</div>
+<div class="fig" style="padding:4pt"><img src="img/cwnd.png" style="width:100%"></div>
+<div class="cols">
+  <div>
+    <table class="tight small">
+      <tr><th>Variant</th><th>Packet errors</th><th class="num">Tx</th><th class="num">Lost</th><th class="num">Throughput</th></tr>
+      <tr><td>TcpNewReno</td><td>0</td><td class="num">63523</td><td class="num">260</td><td class="num">1982 kbps</td></tr>
+      <tr><td>TcpLinuxReno</td><td>0</td><td class="num">63686</td><td class="num">367</td><td class="num">1984 kbps</td></tr>
+      <tr><td>TcpWestwoodPlus</td><td>0</td><td class="num">62055</td><td class="num">290</td><td class="num">1935 kbps</td></tr>
+      <tr><td>TcpNewReno</td><td>1% (<code>--error_p=0.01</code>)</td><td class="num">7451</td><td class="num">72</td><td class="num">231 kbps</td></tr>
+      <tr><td>TcpLinuxReno</td><td>1%</td><td class="num">15201</td><td class="num">162</td><td class="num">471 kbps</td></tr>
+      <tr><td>TcpWestwoodPlus</td><td>1%</td><td class="num">56401</td><td class="num">593</td><td class="num">1748 kbps</td></tr>
+    </table>
+  </div>
+  <div>
+    <div class="box good small"><span class="t">Observations</span>
+    <ol>
+      <li>Without errors, both Reno variants fill the 2 Mbps bottleneck (about 1.98 Mbps). The difference is in the <b>cwnd sawtooth</b>: slow start, then linear growth, then cwnd <b>halves on a loss</b> (AIMD).</li>
+      <li>With 1% random loss, the Reno family keeps halving cwnd: NewReno 231 kbps, LinuxReno 471 kbps. Westwood+ estimates bandwidth instead and keeps 1748 kbps.</li>
+      <li><b>Tahoe vs Reno (theory):</b> on any loss Tahoe drops cwnd to 1 MSS and slow-starts again. Reno, on 3 duplicate ACKs, uses <b>fast recovery</b>: cwnd = ssthresh = cwnd/2, with no slow start. So Reno recovers faster and has higher throughput.</li>
+    </ol></div>
+  </div>
+</div>

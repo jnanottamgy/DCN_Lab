@@ -1,0 +1,32 @@
+<h1><span class="kicker">Appendix</span>Full NS3 listings (tested on ns-3.39)</h1>
+<div class="part-intro">Complete programs, for practice and to compare against your own edits. <span class="legend-chg" style="background:#dff3e4">Green</span> = added, <span class="legend-chg" style="background:#e1edfb">blue</span> = changed, <span class="legend-chg" style="background:#fbe3e1">red</span> = deleted relative to the base example. TCP variants isn't listed in full: it is the stock <code>tcp-variants-comparison.cc</code> with the changes shown in N5. All files are also in the repository under <code>programs/</code>.</div>
+
+<h2>N1 &middot; scratch/cdr-udp.cc</h2>
+{{code:ns3/cdr-udp.cc}}
+
+<h2 class="newpage">N2 &middot; scratch/tcp-udp.cc</h2>
+<p class="small muted">Most of this file differs from traffic-control.cc (new topology, two flows), so lines aren't highlighted one by one. Use the change list in N2.</p>
+{{code:ns3/tcp-udp.cc}}
+
+<h2 class="newpage">N3 &middot; scratch/ess.cc</h2>
+{{code:ns3/ess.cc}}
+
+<h2 class="newpage">N4 &middot; scratch/adhoc.cc</h2>
+{{code:ns3/adhoc.cc}}
+
+<h2 class="newpage">Sources, and what was checked</h2>
+<table class="tight">
+  <tr><th style="width:30%">Source</th><th>Used for</th></tr>
+  <tr><td>Final Lab CIE QB, DCN Lab CSL56 2026 v1 (docx)</td><td>The 14 exercise pairs, the marks scheme, and the Wireshark question sets</td></tr>
+  <tr><td>Lab Manual 2025 (CSL47, 73 pages)</td><td>Wireshark procedures and sample answers (pp. 5&ndash;25), CRC and Bellman-Ford theory, NS3 programs (pp. 41&ndash;73)</td></tr>
+  <tr><td>DCN_programs_updated.pdf</td><td>The class C programs: Bellman-Ford, Dijkstra, CRC, Hamming, TCP and UDP client-server</td></tr>
+  <tr><td>Course plan photo, group chat</td><td>CIE split (record 30 + test 20), SEE format, Section B schedule (14 Dec, 11:00&ndash;1:00, CSE Lab 2), write-up formats</td></tr>
+  <tr><td>ns-3.39 source (gitlab.com/nsnam/ns-3-dev, tag ns-3.39)</td><td>Base example files, build, and all NS3 runs</td></tr>
+</table>
+<div class="box"><span class="t">Verification done for this guide</span>
+<ul>
+  <li><b>C programs:</b> compiled with gcc 13.3 (<code>-Wall -Wextra</code>, zero warnings) and run. Bellman-Ford matches the manual's answer. CRC-CCITT was checked against an independent polynomial calculation. Both socket programs were run as a real server and client, with an existing and a missing file.</li>
+  <li><b>NS3:</b> ns-3.39 was built from source, and all five programs compile with zero warnings and run. Issues found and fixed relative to the manual's listings: queue size had no effect (default FqCoDel); sink/destination mismatches in ESS and ad hoc; a wrong topology and an out-of-range address in TCP+UDP; tracing and flow monitor off by default in tcp-variants (no output). NetAnim's <code>AnimationInterface</code> was tested.</li>
+  <li><b>Not verified:</b> the NS3 videos on the "DebuggingDoubts" YouTube channel could not be watched from the machine used to make this guide. If your faculty or the videos do something differently, follow them in the exam; the method is the same.</li>
+  <li><b>Wireshark</b> answers follow the manual's screenshots and protocol standards. Your capture values (IPs, IDs, times) will differ; the reasons won't.</li>
+</ul></div>

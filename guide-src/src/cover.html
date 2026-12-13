@@ -1,0 +1,92 @@
+<section class="cover">
+  <div class="label" style="color:var(--accent); font-size:8.5pt; letter-spacing:1.4pt;">DCN Lab &middot; CSL56 &middot; 5th sem CSE &middot; Section B</div>
+  <h1>DCN Lab Internal: the complete survival guide</h1>
+  <div class="sub">How the exam runs, every question-bank pair, tested code, Wireshark answers, NS3 write-ups with real results, viva and a one-page cheat sheet.</div>
+
+  <div class="examcard">
+    <div><div class="k">Date</div><div class="v">Mon, 14 Dec 2026</div></div>
+    <div><div class="k">Time (Section B)</div><div class="v">11:00 AM &ndash; 1:00 PM</div></div>
+    <div><div class="k">Venue</div><div class="v">CSE Lab 2</div></div>
+    <div><div class="k">Marks</div><div class="v">20</div></div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3 style="margin-top:0">How the exam works</h3>
+      <ol class="steps">
+        <li><b>You draw a lot (chit).</b> It gives you an exercise number from <b>1 to 14</b> in the question bank.</li>
+        <li><b>Each exercise has two parts and you do both:</b> Part A is a <b>program</b> (C/C++/Java). Part B is a <b>Wireshark trace</b> or an <b>NS3 simulation</b>.</li>
+        <li><b>Write the write-up</b> for both parts in the answer sheet, in the format on page {{page:3. Write-up formats}}.</li>
+        <li><b>Execute both</b>, show the output to the examiner, and write the results.</li>
+        <li><b>Viva</b>: a few questions on what you did (2 marks).</li>
+      </ol>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Marks (from the question bank)</h3>
+      <table class="tight">
+        <tr><th></th><th class="num">Write-up</th><th class="num">Execution</th><th class="num">Viva</th></tr>
+        <tr><td>Part A (program)</td><td class="num">3</td><td class="num">6</td><td class="num" rowspan="2" style="vertical-align:middle">2</td></tr>
+        <tr><td>Part B (Wireshark / NS3)</td><td class="num">3</td><td class="num">6</td></tr>
+        <tr><td colspan="3"><b>Total</b></td><td class="num"><b>20</b></td></tr>
+        <tr><td colspan="4" style="color:var(--bad)"><b>Change of program: &minus;3 marks</b> (if you ask for a different question)</td></tr>
+      </table>
+      <p class="small muted">The headers "Write-up (8)" and "Execution (35)" in the QB look like leftovers from another scheme. The cells add up to 20.</p>
+    </div>
+  </div>
+
+  <div class="box">
+    <span class="t">Where these 20 marks fit</span>
+    CIE = <b>50</b> = Lab record <b>30</b> + this lab test <b>20</b>. The course plan lists Lab Test I (10) and Lab Test II (10). This semester there is one test worth both, which is why it is out of 20.
+    The <b>SEE</b> (end-semester lab exam, 50 marks) is separate: "one full question from the lab question bank, coded and executed", so the same 14 exercises. Everything you learn tonight counts twice.
+  </div>
+
+  <h3>Five rules that protect your marks</h3>
+  <ol>
+    <li><b>Don't ask to change your question.</b> It costs 3 of 20 marks, and every question is covered in this guide.</li>
+    <li><b>Do the write-up first, neatly and in the format.</b> It's 6 straightforward marks, and the examiner sees it first.</li>
+    <li><b>Know Bellman-Ford by heart.</b> It is Part A in <b>4 of the 14</b> exercises (4, 7, 11, 14).</li>
+    <li><b>Get output on the screen.</b> Execution is 12 of 20. A program that runs with simple input beats a "perfect" one that doesn't compile.</li>
+    <li><b>Part B:</b> for NS3 remember <i>base file + changes</i>. For Wireshark remember <i>procedure + display filter + answers</i>.</li>
+  </ol>
+
+  <div class="box good">
+    <span class="t">Everything here was tested</span>
+    All C programs were compiled with gcc 13 and run (sockets included). All five NS3 programs were built and run on
+    <b>ns-3.39</b>, the version in your lab manual. Every output and statistic in this guide is a real run, not invented. Lab PCs on another NS3 version may show slightly different numbers.
+    <b>Always write the numbers your own screen shows.</b>
+  </div>
+
+  <h3>Contents</h3>
+  <div class="toc">
+    <div class="p">Start here</div>
+    <div class="e"><span>1. The 14 exercises and what's most likely</span><b>{{page:The 14 exercises and}}</b></div>
+    <div class="e"><span>2. Tonight's study plan and exam-day timeline</span><b>{{page:Tonight's study plan}}</b></div>
+    <div class="e"><span>3. Write-up formats and lab commands</span><b>{{page:3. Write-up formats}}</b></div>
+    <div class="p">Part A: programs</div>
+    <div class="e"><span>A1 Bellman-Ford (Ex 4, 7, 11, 14)</span><b>{{page:A1. Bellman-Ford}}</b></div>
+    <div class="e"><span>A2 Dijkstra (Ex 3, 10)</span><b>{{page:A2. Dijkstra}}</b></div>
+    <div class="e"><span>A3 CRC-CCITT (Ex 5, 12)</span><b>{{page:A3. CRC-CCITT}}</b></div>
+    <div class="e"><span>A4 Hamming code (Ex 6, 13)</span><b>{{page:A4. Hamming}}</b></div>
+    <div class="e"><span>A5 TCP file transfer (Ex 1, 8)</span><b>{{page:A5. TCP client}}</b></div>
+    <div class="e"><span>A6 UDP client-server (Ex 2, 9)</span><b>{{page:A6. UDP client}}</b></div>
+    <div class="p">Part B: Wireshark</div>
+    <div class="e"><span>W0 Common procedure and filters</span><b>{{page:W0. Common procedure}}</b></div>
+    <div class="e"><span>W1 HTTP, Part A (Ex 1, 14)</span><b>{{page:W1. Trace HTTP}}</b></div>
+    <div class="e"><span>W2 HTTP, Part B (Ex 1, 14)</span><b>{{page:W2. Trace HTTP}}</b></div>
+    <div class="e"><span>W3 DNS (Ex 3, 12)</span><b>{{page:W3. Trace DNS}}</b></div>
+    <div class="e"><span>W4 IP and ICMP (Ex 2, 13)</span><b>{{page:W4. Trace IP and ICMP}}</b></div>
+    <div class="e"><span>W5 DHCP (Ex 4, 10)</span><b>{{page:W5. Trace DHCP}}</b></div>
+    <div class="p">Part B: NS3</div>
+    <div class="e"><span>N0 The NS3 method</span><b>{{page:N0. The NS3 method}}</b></div>
+    <div class="e"><span>N1 CDR over UDP (Ex 5)</span><b>{{page:N1. CDR over UDP}}</b></div>
+    <div class="e"><span>N2 TCP and UDP, 4 nodes (Ex 6)</span><b>{{page:N2. TCP and UDP on}}</b></div>
+    <div class="e"><span>N3 Extended Service Set (Ex 7, 9)</span><b>{{page:N3. Extended Service Set}}</b></div>
+    <div class="e"><span>N4 Ad hoc, two flows (Ex 8)</span><b>{{page:N4. Infrastructure-less}}</b></div>
+    <div class="e"><span>N5 TCP variants (Ex 11)</span><b>{{page:N5. Two TCP variants}}</b></div>
+    <div class="p">Finish</div>
+    <div class="e"><span>Viva questions with answers</span><b>{{page:Viva questions with answers}}</b></div>
+    <div class="e"><span>One-page cheat sheet</span><b>{{page:One-page cheat sheet}}</b></div>
+    <div class="e"><span>Appendix: full NS3 listings</span><b>{{page:Full NS3 listings}}</b></div>
+    <div class="e"><span>Sources and verification</span><b>{{page:Sources, and what was checked}}</b></div>
+  </div>
+</section>

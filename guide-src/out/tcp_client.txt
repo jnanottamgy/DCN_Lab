@@ -1,0 +1,4 @@
+Enter file name: sample.txt
+Hello from the server!
+This is DCN lab file transfer.
+
