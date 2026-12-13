@@ -1,3 +1,14 @@
+@font-face { font-family: "GuideSans"; src: url("fonts/Inter-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "GuideSans"; src: url("fonts/Inter-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "GuideSans"; src: url("fonts/Inter-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; }
+@font-face { font-family: "GuideSans"; src: url("fonts/Inter-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "GuideSans"; src: url("fonts/Inter-SemiBoldItalic.ttf") format("truetype"); font-weight: 600; font-style: italic; }
+@font-face { font-family: "GuideSans"; src: url("fonts/Inter-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "GuideSans"; src: url("fonts/Inter-BoldItalic.ttf") format("truetype"); font-weight: 700; font-style: italic; }
+@font-face { font-family: "GuideSans"; src: url("fonts/Inter-ExtraBold.ttf") format("truetype"); font-weight: 800; font-style: normal; }
+@font-face { font-family: "GuideMono"; src: url("fonts/JetBrainsMono-Regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "GuideMono"; src: url("fonts/JetBrainsMono-SemiBold.ttf") format("truetype"); font-weight: 600; }
+@font-face { font-family: "GuideMono"; src: url("fonts/JetBrainsMono-Bold.ttf") format("truetype"); font-weight: 700; }
 @page { size: A4; margin: 13mm 13mm 15mm 13mm; }
 :root {
   --ink: #1b1b1b; --muted: #5f6368; --line: #dcdfe3; --soft: #f5f6f8;
@@ -6,12 +17,12 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { font-family: "Inter", "DejaVu Sans", sans-serif; font-size: 9.3pt; line-height: 1.42; color: var(--ink); margin: 0; }
+body { font-family: "GuideSans", "DejaVu Sans", sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0, "dlig" 0; font-size: 9.3pt; line-height: 1.42; color: var(--ink); margin: 0; }
 p { margin: 0 0 5pt 0; }
 ul, ol { margin: 2pt 0 6pt 0; padding-left: 15pt; }
 li { margin: 1.2pt 0; }
 b, strong { font-weight: 650; }
-code { font-family: "JetBrains Mono", monospace; font-size: 8.1pt; background: var(--soft); border: 1px solid #e6e8eb; border-radius: 3px; padding: 0 2.5px; }
+code { font-family: "GuideMono", monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; font-size: 8.1pt; background: var(--soft); border: 1px solid #e6e8eb; border-radius: 3px; padding: 0 2.5px; }
 a { color: var(--accent); text-decoration: none; }
 h1 { font-size: 19pt; line-height: 1.15; margin: 0 0 3pt 0; font-weight: 750; letter-spacing: -0.2pt; break-before: page; }
 h1 .kicker { display: block; font-size: 8.5pt; font-weight: 650; color: var(--accent); letter-spacing: 1.2pt; text-transform: uppercase; margin-bottom: 3pt; }
@@ -36,9 +47,9 @@ table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt 0; font-size: 
 th, td { border: 1px solid var(--line); padding: 2.6pt 5pt; vertical-align: top; text-align: left; }
 th { background: #f1f3f5; font-weight: 650; }
 tr { break-inside: avoid; }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.num, th.num { text-align: right; }
 .tight td, .tight th { padding: 1.8pt 4pt; }
-pre { font-family: "JetBrains Mono", monospace; margin: 3pt 0 8pt 0; white-space: pre; overflow: hidden; }
+pre { font-family: "GuideMono", monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; margin: 3pt 0 8pt 0; white-space: pre; overflow: hidden; }
 pre.code { font-size: 7.45pt; line-height: 1.34; background: #f8f9fa; border: 1px solid #e3e5e8; border-radius: 4px; padding: 5pt 7pt; }
 pre.code .add { background: #dff3e4; display: inline-block; width: 100%; }
 pre.code .chg { background: #e1edfb; display: inline-block; width: 100%; }
@@ -54,7 +65,7 @@ pre.term .in { color: var(--accent); font-weight: 600; }
 .muted { color: var(--muted); }
 .legend-chg { display: inline-block; padding: 0 4pt; border-radius: 2px; font-size: 7.8pt; }
 svg { display: block; margin: 2pt auto 6pt auto; }
-svg text { font-family: "Inter", sans-serif; }
+svg text { font-family: "GuideSans", sans-serif; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 .fig { break-inside: avoid; border: 1px solid var(--line); border-radius: 4px; padding: 4pt 6pt 2pt 6pt; margin: 4pt 0 8pt 0; background: #fff; }
 .fig .cap { font-size: 7.8pt; color: var(--muted); text-align: center; margin-bottom: 2pt; }
 /* cover */
@@ -73,7 +84,7 @@ svg text { font-family: "Inter", sans-serif; }
 .toc .p { font-weight: 700; margin-top: 4pt; color: var(--accent); font-size: 7.8pt; letter-spacing: .5pt; text-transform: uppercase; }
 .toc a.e { color: inherit; }
 .toc .e { display: flex; justify-content: space-between; border-bottom: 1px dotted #d5d8dc; padding: 0.6pt 0; }
-.toc .e b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.toc .e b { font-weight: 650; }
 .qa { break-inside: avoid; margin: 0 0 4pt 0; }
 .qa .q { font-weight: 650; }
 .qa .a { margin-left: 10pt; color: #262626; }
@@ -85,3 +96,6 @@ svg text { font-family: "Inter", sans-serif; }
 .cheat h3 { font-size: 9pt; margin: 4pt 0 2pt 0; }
 .cheat table { font-size: 7.8pt; margin: 2pt 0 5pt 0; }
 .cheat pre.term, .cheat pre.code { font-size: 7pt; margin: 2pt 0 4pt 0; }
+
+/* list numbers: Chrome draws markers with tabular digits, which extract badly from PDFs */
+::marker { font-variant-numeric: normal; font-feature-settings: "tnum" 0; }

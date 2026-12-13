@@ -156,7 +156,7 @@ codeword = 1001 110 = 1001110</pre>
         <li>4 data bits + 3 parity bits = 7 bits. Parity bits sit at the <b>powers of 2: positions 1, 2, 4</b> (even parity).</li>
         <li>p1 covers positions <b>1,3,5,7</b>; p2 covers <b>2,3,6,7</b>; p4 covers <b>4,5,6,7</b>. A position is checked by the parity bits that add up to it (e.g. 5 = 4+1).</li>
         <li>Receiver recomputes c1, c2, c4. <b>Syndrome c4c2c1 in binary = the error position</b> (0 = no error). Flip that bit to correct it.</li>
-        <li>Number of parity bits r: <b>2<sup>r</sup> &ge; m + r + 1</b> (m = 4 gives r = 3). Corrects 1-bit errors, detects 2-bit errors (minimum distance 3).</li>
+        <li>Number of parity bits r: <b>2<sup>r</sup> &ge; m + r + 1</b> (m = 4 gives r = 3). Minimum distance is 3, so it can <b>correct any 1-bit error <i>or</i> detect up to 2-bit errors, not both at once</b>.</li>
       </ul>
     </div>
   </div>
@@ -178,13 +178,15 @@ codeword = 1001 110 = 1001110</pre>
   <li>Read the received 7-bit code. Compute c1 = r1&oplus;r3&oplus;r5&oplus;r7, c2 = r2&oplus;r3&oplus;r6&oplus;r7, c4 = r4&oplus;r5&oplus;r6&oplus;r7.</li>
   <li>pos = 4&middot;c4 + 2&middot;c2 + c1. If pos = 0 there is no error. Otherwise report the error at pos, flip r[pos], and print the corrected code.</li>
 </ol>
+<p class="small muted" style="margin-top:-2pt">Type the bits without spaces (spaces also work). The code prints from position 1 to 7, left to right. Some books write 7 down to 1; either is fine if you say which.</p>
 <div class="label">hamming.c</div>
 {{code:c/hamming.c}}
 <div class="cols">
-  <div><div class="label">Run 1: single-bit error</div>{{out:hamming_err.txt}}</div>
+  <div><div class="label">Run 1: single-bit error (corrected)</div>{{out:hamming_err.txt}}</div>
   <div><div class="label">Run 2: no error</div>{{out:hamming_ok.txt}}</div>
+  <div><div class="label">Run 3: two bits flipped (wrong result)</div>{{out:hamming_2bit.txt}}</div>
 </div>
-<div class="box warn small"><span class="t">Watch out</span>Type the bits <b>without spaces</b> (<code>%1d</code> reads one digit at a time, but spaces are also accepted). This program prints the code from position 1 to 7, left to right. Some books write it from 7 down to 1. Both are fine if you say which.</div>
+<p class="small" style="color:var(--bad);margin-top:-3pt"><b>Run 3 shows the limit (good viva point):</b> with 2 flipped bits the syndrome points to bit 3, so the program flips a third bit and prints a wrong code. Hamming (7,4) corrects 1-bit errors <i>or</i> detects 2-bit errors, not both. Doing both needs one extra parity bit (SEC-DED).</p>
 
 <h2 class="newpage">A5. TCP client&ndash;server: file transfer <span class="chip">Ex 1 &middot; 8</span></h2>
 <p><b>Problem statement:</b> Using TCP/IP sockets, write a client&ndash;server program where the client sends the file name and the server sends back the contents of the requested file if present, using TCP.</p>

@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
     path: output, format: 'A4', printBackground: true, preferCSSPageSize: true,
     displayHeaderFooter: true,
     headerTemplate: '<div></div>',
-    footerTemplate: `<div style="width:100%; font-family: Inter, sans-serif; font-size:7px; color:#777; padding: 0 13mm; display:flex; justify-content:space-between;">
+    footerTemplate: `<div style="width:100%; font-family: 'Liberation Sans', 'DejaVu Sans', sans-serif; font-size:7px; color:#777; padding: 0 13mm; display:flex; justify-content:space-between;">
       <span>DCN Lab Internal (CSL56) &middot; Survival guide &middot; 5th sem CSE, Section B</span>
       <span>page <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
     margin: { top: '13mm', bottom: '15mm', left: '13mm', right: '13mm' },

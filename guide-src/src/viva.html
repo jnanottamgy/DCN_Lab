@@ -17,7 +17,7 @@
 <div class="qa"><div class="q">Which errors does CRC-16 detect?</div><div class="a">All single-bit errors, all double-bit errors, all odd numbers of bit errors, all burst errors of length &le; 16, and most longer bursts (99.99%+).</div></div>
 <div class="qa"><div class="q">How many parity bits for m data bits (Hamming)?</div><div class="a">The smallest r with 2<sup>r</sup> &ge; m + r + 1. For m = 4, r = 3, giving the (7,4) code. Parity bits go at positions 1, 2, 4, 8&hellip;</div></div>
 <div class="qa"><div class="q">How does Hamming find the error position?</div><div class="a">Each parity bit checks the positions whose binary number contains it (p1: 1,3,5,7; p2: 2,3,6,7; p4: 4,5,6,7). Recomputing them gives the syndrome c4c2c1, whose binary value is the wrong position. 0 means no error.</div></div>
-<div class="qa"><div class="q">Hamming distance of this code?</div><div class="a">3. So it can correct 1-bit errors and detect 2-bit errors.</div></div>
+<div class="qa"><div class="q">Hamming distance of this code?</div><div class="a">3. So it can correct any 1-bit error <b>or</b> detect up to 2-bit errors, not both at once. With 2 flipped bits it "corrects" the wrong bit. Doing both needs one extra parity bit (SEC-DED, distance 4).</div></div>
 
 <h3>Shortest path / routing</h3>
 <div class="qa"><div class="q">Why does Bellman-Ford loop V&minus;1 times?</div><div class="a">A shortest path visits each vertex at most once, so it has at most V&minus;1 edges. Each pass fixes at least one more edge of every shortest path.</div></div>

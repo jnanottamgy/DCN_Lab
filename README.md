@@ -8,7 +8,7 @@ NS3 write-ups with real results, viva Q&A and a one-page cheat sheet.
 |---|---|
 | `programs/c/` | Part A programs, tested with gcc 13: `bellman.c`, `dijkstra.c`, `crc.c`, `hamming.c`, `tcp/server.c` + `tcp/client.c`, `udp/server.c` + `udp/client.c` |
 | `programs/ns3/` | Part B NS3 programs, tested on ns-3.39: `cdr-udp.cc`, `tcp-udp.cc`, `ess.cc`, `adhoc.cc`, `tcp-variants.cc` |
-| `guide-src/` | Source used to build the PDF (HTML/CSS, diagrams, captured outputs) |
+| `guide-src/` | Source used to build the PDF (HTML/CSS, diagrams, captured outputs). To rebuild, put the Inter 4.0 TrueType files (from the Inter GitHub release) and JetBrains Mono TTF files in `guide-src/fonts/`. |
 
 ## Run a C program
 
